@@ -197,11 +197,11 @@ DROID_DAEMON_URL=ws://127.0.0.1:XXXX
   the SDK downloads Factory's release to `~/.factory/sdk-droid/` and checks its SHA-256 first.
 - With `DROID_DAEMON_URL` too, it starts a **Workstream** via `droid.unstable.workstreams.start()`.
   The account needs Workstreams access.
-- **Hosting note:** Droid needs a writable home directory and a long-running process. It works on
-  your laptop (`npm run dev` / `npm start`) and on any Node host. On Vercel Functions, set
-  `DROID_DAEMON_URL` to a daemon you run elsewhere. Otherwise SlumberOps falls back to the reviewed
-  deterministic patch after the timeout. A Droid patch that fails sandbox verification is retried
-  once with the reviewed patch (bounded retry).
+- **Hosting:** the `droid` binary is about 390 MB, too big for a Vercel Function. So **on Vercel, both
+  Droids run inside a Vercel Sandbox VM**: `@factory/cli` is installed from npm, then two `droid exec`
+  calls run in parallel (engine `factory-sandbox`, about 35–50 s). Locally, the SDK runs Droid in-process.
+  Knobs: `DROID_SANDBOX_TIMEOUT_MS` (default 200000), `DROID_IN_SANDBOX=0|1`, `DROID_CLI_VERSION`.
+  A Droid patch that fails sandbox verification is retried once with the reviewed patch (bounded retry).
 - For the stage demo, run the laptop as the host with `FACTORY_API_KEY` set, so Droid runs live.
 
 ## 4. eve agent (durable triage) — `eve-agent/`
@@ -245,6 +245,11 @@ PREVIEW_PROJECT_NAME=slumberops-previews   # optional; created on the first depl
 ```
 
 Each verified preset fix is then deployed as a real static preview via `POST /v13/deployments`.
+
+> **Make the previews public for judges:** the first deploy creates a project named
+> `slumberops-previews`. Open it → **Settings → Deployment Protection** → set **Vercel Authentication**
+> to **Disabled** → Save. Otherwise signed-out visitors get Vercel's login page. The previews only
+> contain the synthetic demo sites.
 Without a token, the built-in `/preview/<preset>` route serves the verified patch (and `?v=before`
 serves the broken original).
 
