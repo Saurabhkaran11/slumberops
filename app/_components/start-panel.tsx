@@ -168,7 +168,7 @@ export function StartPanel({ tab: tabProp, onTabChange, presets, fastForward, on
           <button
             type="submit"
             disabled={busy || repoInvalid || (!repoUrl.trim() && !tasks.trim())}
-            className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Start run
           </button>

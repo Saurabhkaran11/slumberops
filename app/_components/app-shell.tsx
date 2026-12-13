@@ -17,6 +17,7 @@ import {
   SettingsIcon,
   WorkflowIcon,
 } from "./icons";
+import { AppearanceToggle } from "./appearance";
 import { useRuns } from "./run-provider";
 import { ServiceStatus } from "./status";
 
@@ -118,7 +119,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Brand />
             </div>
             <span className="hidden text-sm text-faint lg:block">{NAV.find((n) => isActive(pathname, n.href))?.label ?? "Run"}</span>
-            {healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}
+            <div className="flex items-center gap-2">
+              <AppearanceToggle />
+              {healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}
+            </div>
           </div>
         </header>
 

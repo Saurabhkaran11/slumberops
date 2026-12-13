@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AppearanceToggle } from "./_components/appearance";
 import { MoonIcon, StatusMark } from "./_components/icons";
 import { useRuns } from "./_components/run-provider";
 import { STEPS } from "./_components/run-model";
@@ -41,6 +42,7 @@ export default function Landing() {
             <span className="text-base font-semibold tracking-tight">SlumberOps</span>
           </Link>
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-3">
+            <AppearanceToggle />
             <Link href="/overview" className="btn-ghost">
               Dashboard
             </Link>

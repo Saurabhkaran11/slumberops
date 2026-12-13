@@ -32,7 +32,7 @@ export function ServiceStatus({ health }: { health: IntegrationStatus | null }) 
         </span>
         <ChevronIcon className="rotate-90 transition-transform group-open:-rotate-90" />
       </summary>
-      <div className="absolute right-0 z-20 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-rule bg-panel p-2 shadow-2xl shadow-black/40">
+      <div className="absolute right-0 z-20 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-rule bg-panel p-2 shadow-2xl shadow-[var(--shadow)]">
         <ul>
           {list.map((s) => (
             <li key={s.name} className="flex items-start gap-3 rounded-lg px-3 py-2.5">

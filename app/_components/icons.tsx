@@ -120,3 +120,12 @@ export const BoardIcon = (p: P) => (
 export const SandboxIcon = (p: P) => (
   <svg {...base} {...p}><path d="M8 2l5.2 3v6L8 14l-5.2-3V5L8 2Z" {...stroke} /><path d="M2.8 5L8 8l5.2-3M8 8v6" {...stroke} /></svg>
 );
+export const SunIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="8" cy="8" r="3" {...stroke} /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" {...stroke} /></svg>
+);
+export const MoonOutlineIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z" {...stroke} /></svg>
+);
+export const GlassIcon = (p: P) => (
+  <svg {...base} {...p}><rect x="2.5" y="3.5" width="11" height="9" rx="2.5" {...stroke} /><path d="M5 6.5l2-1.5M5 9l4-3" {...stroke} /></svg>
+);

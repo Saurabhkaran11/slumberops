@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { APPEARANCE_INIT } from "./_components/appearance";
 import { RunProvider } from "./_components/run-provider";
 import "./globals.css";
 
@@ -20,7 +21,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${ui.variable} ${code.variable} h-full antialiased`}>
+    <html lang="en" data-theme="dark" data-glass="off" suppressHydrationWarning className={`${ui.variable} ${code.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT }} />
+      </head>
       <body className="min-h-full">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2">
           Skip to content

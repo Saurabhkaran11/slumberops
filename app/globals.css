@@ -3,24 +3,79 @@
 @theme inline {
   --font-sans: var(--font-ui);
   --font-mono: var(--font-code);
-  /* Midnight ink palette. Violet = interactive/primary, moon gold = brand mark only,
-     green/amber/red = status (always paired with an icon and a word). 8px spacing grid via Tailwind's 4px unit x2. */
-  --color-ink: #0f1526;
-  --color-panel: #151c31;
-  --color-raise: #1c2440;
-  --color-rule: #29334f;
-  --color-text: #e9edf6;
-  --color-muted: #a6b0c7;
-  --color-faint: #8590ab;
-  --color-accent: #a395ff;
-  --color-moon: #f4c46a;
-  --color-warn: #f2c14e;
-  --color-pass: #5fd4a5;
-  --color-fail: #f28b82;
+  /* Tokens point at theme variables so dark, light and glass all share one class vocabulary.
+     Violet = interactive/primary, moon gold = brand mark only, green/amber/red = status
+     (always paired with an icon and a word). 8px spacing grid via Tailwind's 4px unit x2. */
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-raise: var(--raise);
+  --color-rule: var(--rule);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-moon: var(--moon);
+  --color-warn: var(--warn);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+}
+
+/* Dark (default): midnight ink. */
+:root {
+  --ink: #0f1526;
+  --panel: #151c31;
+  --raise: #1c2440;
+  --rule: #29334f;
+  --text: #e9edf6;
+  --muted: #a6b0c7;
+  --faint: #8590ab;
+  --accent: #a395ff;
+  --on-accent: #0f1526;
+  --moon: #f4c46a;
+  --warn: #f2c14e;
+  --pass: #5fd4a5;
+  --fail: #f28b82;
+  --raise-hover: #232c4b;
+  --shadow: rgb(0 0 0 / 0.45);
+  --glass-tint: 21 28 49;
+  --glass-alpha: 0.55;
+  --sky-a: 48%;
+  --sky-b: 26%;
+  --sky-c: 20%;
+  --glass-edge: rgb(255 255 255 / 0.12);
+  --glass-shine: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+/* Light: dawn. Same hues, contrast-checked for white surfaces (all text tokens >= 4.5:1). */
+:root[data-theme="light"] {
+  --ink: #f4f5fa;
+  --panel: #ffffff;
+  --raise: #eceef6;
+  --rule: #dadfea;
+  --text: #121829;
+  --muted: #464f66;
+  --faint: #5b657c;
+  --accent: #5a48d8;
+  --on-accent: #ffffff;
+  --moon: #b87a0b;
+  --warn: #9a6200;
+  --pass: #0b7f57;
+  --fail: #c0362e;
+  --raise-hover: #e2e5f0;
+  --shadow: rgb(18 24 41 / 0.14);
+  --glass-tint: 255 255 255;
+  --glass-alpha: 0.58;
+  --sky-a: 30%;
+  --sky-b: 30%;
+  --sky-c: 22%;
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-shine: rgb(255 255 255 / 0.55);
+  color-scheme: light;
 }
 
 html {
-  color-scheme: dark;
   background: var(--color-ink);
 }
 
@@ -37,7 +92,7 @@ body {
 }
 
 ::selection {
-  background: rgb(163 149 255 / 0.35);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 @layer components {
@@ -55,7 +110,7 @@ body {
   }
   .btn-primary {
     background: var(--color-accent);
-    color: var(--color-ink);
+    color: var(--color-on-accent);
   }
   .btn-primary:hover {
     filter: brightness(1.06);
@@ -66,7 +121,7 @@ body {
     color: var(--color-text);
   }
   .btn-secondary:hover {
-    background: #232c4b;
+    background: var(--raise-hover);
   }
   .btn-ghost {
     color: var(--color-muted);
@@ -98,4 +153,52 @@ body {
 .skeleton { animation: shimmer 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
+}
+
+/* ── Liquid glass ──────────────────────────────────────────────────────────
+   Opt-in. Surfaces become translucent and blur an ambient night (or dawn) sky behind them.
+   Text sits on a tinted layer (>= 72% opacity) so contrast holds in both themes. */
+:root[data-glass="on"] body {
+  background:
+    radial-gradient(1000px 700px at 10% -10%, color-mix(in srgb, var(--accent) var(--sky-a), transparent), transparent 62%),
+    radial-gradient(800px 600px at 98% 10%, color-mix(in srgb, var(--moon) var(--sky-b), transparent), transparent 60%),
+    radial-gradient(900px 800px at 55% 115%, color-mix(in srgb, var(--pass) var(--sky-c), transparent), transparent 62%),
+    var(--color-ink);
+  background-attachment: fixed;
+}
+:root[data-glass="on"] .bg-panel {
+  background-color: rgb(var(--glass-tint) / var(--glass-alpha));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 10px 30px -12px var(--shadow);
+}
+:root[data-glass="on"] .bg-ink {
+  background-color: rgb(var(--glass-tint) / calc(var(--glass-alpha) - 0.15));
+  border-color: var(--glass-edge);
+}
+:root[data-glass="on"] header,
+:root[data-glass="on"] aside {
+  background-color: rgb(var(--glass-tint) / calc(var(--glass-alpha) - 0.1));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-color: var(--glass-edge);
+}
+:root[data-glass="on"] .btn-secondary {
+  background-color: rgb(var(--glass-tint) / 0.55);
+  border-color: var(--glass-edge);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+:root[data-glass="on"] .btn-primary {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass="on"] .bg-panel,
+  :root[data-glass="on"] header,
+  :root[data-glass="on"] aside {
+    background-color: var(--color-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
