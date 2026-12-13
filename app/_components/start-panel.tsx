@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AccessIcon, ChevronIcon, LinkIcon, ShieldIcon } from "./icons";
+import { AccessIcon, ChevronIcon, LinkIcon, ShieldIcon , LockIcon, CartIcon, UserIcon} from "./icons";
 import { PriorityTag } from "./ui";
 
 export type PresetSummary = {
@@ -18,6 +18,9 @@ const PRESET_ICON: Record<string, typeof LinkIcon> = {
   "broken-links": LinkIcon,
   accessibility: AccessIcon,
   "api-resilience": ShieldIcon,
+  "security-hardening": LockIcon,
+  "checkout-totals": CartIcon,
+  "signup-validation": UserIcon,
 };
 
 type Props = {

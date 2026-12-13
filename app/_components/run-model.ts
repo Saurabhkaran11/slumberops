@@ -59,6 +59,8 @@ const CATEGORY_LABEL: Record<string, string> = {
   "seo-links": "Links and SEO",
   accessibility: "Accessibility",
   "api-resilience": "API reliability",
+  security: "Security",
+  correctness: "Logic and data",
   chore: "General maintenance",
 };
 export const categoryLabel = (c: string) => CATEGORY_LABEL[c] ?? c;

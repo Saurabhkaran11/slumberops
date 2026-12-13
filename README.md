@@ -32,10 +32,13 @@ a fix it hasn't verified.
 
 ## Features
 
-- **1-tap live presets, no sign-in.** Three real neglected codebases with real bugs:
+- **1-tap live presets, no sign-in.** Six real neglected codebases with real, reproducible bugs:
   - 🔗 **Broken Links & SEO Hygiene**: dead links, missing titles/meta, unsafe `target=_blank`
   - ♿ **Accessibility & Contrast**: WCAG contrast math, unnamed buttons, missing alt/lang/labels
   - 🛟 **API Error Resilience**: fault-injected retries, timeouts, typed 4xx errors, URL encoding
+  - 🔐 **Security Hardening**: open redirect, stored XSS, path traversal, unsalted MD5 passwords
+  - 🛒 **Checkout Total Bugs**: floating-point rounding, stacking coupons, off-by-one free-shipping cutoff, price formatting
+  - 🧾 **Signup Validation Bugs**: case-sensitive duplicate accounts, valid emails rejected, untrimmed input, weak passwords
 - **Custom mode.** Paste a public GitHub repo and/or plain-English tasks. SlumberOps scans the repo,
   auto-fixes the safe classes, verifies the result, and hands you a `.patch`.
 - **Proof, not promises.** Every run executes the checks on the original code first (they must

@@ -129,3 +129,12 @@ export const MoonOutlineIcon = (p: P) => (
 export const GlassIcon = (p: P) => (
   <svg {...base} {...p}><rect x="2.5" y="3.5" width="11" height="9" rx="2.5" {...stroke} /><path d="M5 6.5l2-1.5M5 9l4-3" {...stroke} /></svg>
 );
+export const LockIcon = (p: P) => (
+  <svg {...base} {...p}><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" {...stroke} /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" {...stroke} /></svg>
+);
+export const CartIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3" {...stroke} /><circle cx="6.5" cy="13" r="1" {...stroke} /><circle cx="11.5" cy="13" r="1" {...stroke} /></svg>
+);
+export const UserIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="8" cy="5.5" r="2.75" {...stroke} /><path d="M2.75 13.5c.6-2.6 2.7-4 5.25-4s4.65 1.4 5.25 4" {...stroke} /></svg>
+);

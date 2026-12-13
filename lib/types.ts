@@ -18,7 +18,7 @@ export const PIPELINE_STATES = [
 
 export type PipelineState = (typeof PIPELINE_STATES)[number];
 
-export type TaskCategory = "seo-links" | "accessibility" | "api-resilience" | "chore";
+export type TaskCategory = "seo-links" | "accessibility" | "api-resilience" | "security" | "correctness" | "chore";
 export type TaskPriority = "P0" | "P1" | "P2";
 
 /** Where a step actually ran. "live" = sponsor service, "fallback" = local, still real code. */

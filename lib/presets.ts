@@ -2,8 +2,11 @@ import type { FixtureFile, PresetScenario } from "./types";
 import { brokenLinks } from "./fixtures/broken-links";
 import { accessibility } from "./fixtures/accessibility";
 import { apiResilience } from "./fixtures/api-resilience";
+import { securityHardening } from "./fixtures/security-hardening";
+import { checkoutTotals } from "./fixtures/checkout-totals";
+import { signupValidation } from "./fixtures/signup-validation";
 
-export const PRESETS: PresetScenario[] = [brokenLinks, accessibility, apiResilience];
+export const PRESETS: PresetScenario[] = [brokenLinks, accessibility, apiResilience, securityHardening, checkoutTotals, signupValidation];
 
 export function getPreset(id: string): PresetScenario | undefined {
   return PRESETS.find((p) => p.id === id);

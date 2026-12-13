@@ -49,6 +49,8 @@ const CATEGORY_TO_PRESET: Record<TaskCategory, string> = {
   "seo-links": "broken-links",
   accessibility: "accessibility",
   "api-resilience": "api-resilience",
+  security: "security-hardening",
+  correctness: "checkout-totals",
   chore: "broken-links",
 };
 

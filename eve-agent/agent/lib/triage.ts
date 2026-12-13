@@ -1,4 +1,4 @@
-export type TaskCategory = "seo-links" | "accessibility" | "api-resilience" | "chore";
+export type TaskCategory = "seo-links" | "accessibility" | "api-resilience" | "security" | "correctness" | "chore";
 export type TaskPriority = "P0" | "P1" | "P2";
 export interface WorkstreamSubtask {
   id: string;
@@ -26,10 +26,12 @@ const RULES: Record<Exclude<TaskCategory, "chore">, RegExp[]> = {
   "seo-links": [/\blink/i, /\b404\b/, /\bseo\b/i, /meta/i, /\btitle\b/i, /sitemap/i, /redirect/i, /noopener/i, /href/i],
   accessibility: [/a11y/i, /accessib/i, /contrast/i, /\balt\b/i, /aria/i, /screen ?reader/i, /wcag/i, /label/i, /focus/i, /keyboard/i],
   "api-resilience": [/\bapi\b/i, /retr(y|ies)/i, /timeout/i, /\bhang/i, /\b5\d\d\b/, /crash/i, /upstream/i, /error handling/i, /flak/i, /resilien/i],
+  security: [/secur/i, /\bxss\b/i, /inject/i, /travers/i, /pen ?test/i, /vulnerab/i, /\bmd5\b/i, /csrf/i, /phishing/i, /escap/i, /password/i, /\bcve\b/i],
+  correctness: [/total/i, /rounding/i, /discount/i, /coupon/i, /checkout/i, /\bcart\b/i, /duplicate/i, /validat/i, /signup/i, /charged/i, /wrong (amount|value|result)/i, /off[- ]by[- ]one/i],
 };
 
-const P0 = [/crash/i, /outage/i, /\bhang/i, /\bdown\b/i, /security/i, /data loss/i, /pag(e|es|ing) on-?call/i, /\b5\d\d\b/];
-const P1 = [/broken/i, /\b404\b/, /contrast/i, /a11y/i, /accessib/i, /seo/i, /fails?/i];
+const P0 = [/crash/i, /outage/i, /\bhang/i, /\bdown\b/i, /security/i, /vulnerab/i, /\bxss\b/i, /inject/i, /travers/i, /data loss/i, /pag(e|es|ing) on-?call/i, /\b5\d\d\b/];
+const P1 = [/broken/i, /charged/i, /duplicate/i, /rejects?/i, /\b404\b/, /contrast/i, /a11y/i, /accessib/i, /seo/i, /fails?/i];
 
 export function splitItems(text: string): string[] {
   return text
@@ -59,6 +61,8 @@ export function triage(input: { text: string; repoUrl?: string }): TriageResult 
     "seo-links": "Broken links & SEO hygiene",
     accessibility: "Accessibility & contrast fixes",
     "api-resilience": "API error resilience",
+    security: "Security hardening",
+    correctness: "Logic and data bugs",
     chore: "Repository chores",
   };
 

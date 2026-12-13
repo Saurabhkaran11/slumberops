@@ -79,7 +79,7 @@ function parseTriageJson(text: string, fallback: TriageResult): TriageResult {
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("eve reply had no JSON object");
   const parsed = JSON.parse(text.slice(start, end + 1)) as Partial<TriageResult>;
-  const categories = ["seo-links", "accessibility", "api-resilience", "chore"] as const;
+  const categories = ["seo-links", "accessibility", "api-resilience", "security", "correctness", "chore"] as const;
   const priorities = ["P0", "P1", "P2"] as const;
   return {
     ...fallback,
