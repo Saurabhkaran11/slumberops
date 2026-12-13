@@ -101,7 +101,7 @@ export default function RunPage() {
         </Link>
         <section className="rounded-xl border border-rule bg-panel p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <h1 className="text-xl font-semibold tracking-tight text-text sm:text-2xl">{thread.root.text.split("\n")[0]}</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-text sm:text-2xl">{thread.root.text.split("\n")[0].replace(/\s+P[0-3]$/, "")}</h1>
             <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
           </div>
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
