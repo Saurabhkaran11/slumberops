@@ -93,5 +93,10 @@ Switch to the browser.
   reviewed patch, otherwise it marks FAILED with the failing checks. Nothing ships unverified.
 - **"Security?"** The sandbox runs with network `deny-all`. The Board uses OIDC with no stored
   secrets. Droid keys stay server-side.
+- **"Are these bugs realistic?"** Open `/examples`: every example links to real issues, PRs and
+  advisories with the same bug (Express open-redirect CVE-2024-29041, Supabase case-insensitive
+  emails, WooCommerce "Coupon applied twice"), each checked on GitHub on Dec 13.
+- **"Does it open pull requests?"** Not yet. It produces a verified patch and says so in the UI; a
+  person decides whether to merge.
 - **"Custom repos?"** Paste a public GitHub URL. It scans up to 40 files, auto-fixes the safe
   classes (alt text, `rel=noopener`, `lang`), verifies in the sandbox, and gives you a `.patch`.
