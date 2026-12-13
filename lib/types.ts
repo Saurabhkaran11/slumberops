@@ -136,7 +136,7 @@ export interface SleighRequest {
 export interface IntegrationStatus {
   board: { mode: "vercel" | "local-memory"; detail: string };
   sandbox: { mode: "vercel" | "local"; detail: string };
-  droid: { mode: "factory" | "workstream-daemon" | "deterministic"; detail: string };
+  droid: { mode: "factory" | "factory-sandbox" | "workstream-daemon" | "deterministic"; detail: string };
   eve: { mode: "remote" | "in-process"; detail: string };
   deploy: { mode: "vercel-api" | "built-in-preview"; detail: string };
 }

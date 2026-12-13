@@ -21,7 +21,9 @@ export async function GET() {
       ? { mode: "deterministic", detail: "Reviewed deterministic patches (set FACTORY_API_KEY)" }
       : engine === "workstream-daemon"
         ? { mode: "workstream-daemon", detail: "Factory Workstream on DROID_DAEMON_URL" }
-        : { mode: "factory", detail: "2 parallel Factory Droid sessions" },
+        : engine === "factory-sandbox"
+          ? { mode: "factory-sandbox", detail: "2 parallel Factory Droids inside a Vercel Sandbox" }
+          : { mode: "factory", detail: "2 parallel Factory Droid sessions" },
     eve: process.env.EVE_AGENT_URL
       ? { mode: "remote", detail: "Deployed eve agent" }
       : { mode: "in-process", detail: "Same triage rules in-process (set EVE_AGENT_URL)" },
