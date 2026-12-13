@@ -1,0 +1,64 @@
+# Submission kit: Sleigh the Backlog
+
+**Deadline: 5:45 PM Pacific, Dec 13, 2026. Aim for 5:35.**
+Submit at https://community.vercel.com/hackathons/sleigh-the-backlog/rules. Only the Community
+portal receives projects. One submission per team; one person submits.
+Source: https://sleigh-backlog-deck.vercel.app/guide
+
+## Required items (copy-paste ready)
+
+| Field | SlumberOps answer |
+| --- | --- |
+| **Project name** | SlumberOps |
+| **Team** | *(list all 1–4 builders; every one must have joined the Community hackathon)* |
+| **What we built today** | An autonomous software factory for the neglected backlog. File a chore in plain English or paste a GitHub repo; an eve agent triages it, Vercel Board queues it as a claimed task with a threaded audit log, a Factory Droid Workstream patches it, a Vercel Sandbox microVM proves the fix by reproducing the bug first and re-running the checks on the patch, and Vercel ships a preview. |
+| **Who it helps** | Engineering teams whose small-but-important chores (broken links, accessibility debt, missing retries/timeouts) never make a sprint and page on-call at night. |
+| **What Factory did** | Droid SDK Workstream with two parallel specialist Droids: *Diagnose & Patch* (edits until `verify.mjs` passes) and *Verify & Test* (independent read-only review). |
+| **What Vercel did** | Next.js on Vercel Functions, **Vercel Board** (task queue, claims, threaded audit, watcher that starts runs from new posts), **Vercel Sandbox** (Firecracker VM, network deny-all, before/after verification), **eve** (durable triage agent + nightly schedule), **AI Gateway** (model calls), **Deployments API** (preview URLs), **Vercel Cron** (nightly autopilot). |
+| **Working deployment** | `https://<your-project>.vercel.app` *(fill in after `vercel deploy --prod`)* |
+| **Sample input** | Tap the **🛟 API Error Resilience** preset, or paste: `Checkout crashes when the payments API returns 503` |
+| **Steps to try it** | 1. Open the deployment on any device (no sign-in). 2. Tap a preset. 3. Watch the 5-step timeline. 4. Compare the red "before" checks with the green "after" checks. 5. Open the diff and the preview. |
+| **Expected result** | The run reaches **SHIPPED** in under a minute. Before the patch, 4/4 checks fail (no retry, hang, swallowed 404, unencoded id). After it, 4/4 pass. A preview link and a completed Board task with its full thread. |
+| **Video** | YouTube, **Public or Unlisted, ≤ 3 min**, in the project links. Must show both Factory and Vercel. |
+| **Challenges** | Best use of Vercel Board; Best use of Factory Primitives. Put each challenge name and its video timestamp in the description. |
+
+## Before you press submit
+- [ ] Deployment opened **signed out / in a private window** and it works
+- [ ] Video link opened **signed out** and it plays
+- [ ] No credentials, tokens or private data on screen (use Fast-forward or hide `.env.local`)
+- [ ] Submission confirmation saved (screenshot), and the primary contact can be reached
+- [ ] If something breaks: save team name, links, screenshot and time, and go to check-in **before 5:45**
+
+## Video outline (≤ 3:00, following the guide's pacing)
+
+| Time | Beat | Script line |
+| --- | --- | --- |
+| 0:00–0:15 | The original task | "We built this for teams whose backlog follows them home. Before, someone had to babysit a flaky billing client that paged on-call three times a week." |
+| 0:15–1:00 | The workflow | Tap 🛟 on a phone: eve triages it P0 → Board task claimed → Droids working. "Factory did the patching with a two-Droid Workstream; Vercel did the queue, the sandbox, the agent and the deploy." |
+| 1:00–1:30 | The check | Red before-checks → green after-checks in the same Sandbox VM. "We verified it by reproducing the bug first. A person still decides whether to merge." |
+| 1:30–2:15 | Harder case | Paste a real GitHub repo → scan, auto-fix, sandbox-verify, download the `.patch`. |
+| 2:15–2:45 | **Board challenge** | `vercel board tasks create backlog "…"` → the watcher picks it up → a claimed task → threaded updates → `completed` with the verified preview link. |
+| 2:45–3:00 | Close | Nightly autopilot (Cron + eve schedule). "To try it, open the link and tap a preset. Sleep soundly." |
+
+## Judging (30 points, three criteria scored 1–10 with equal weight)
+
+| Criterion | How SlumberOps scores |
+| --- | --- |
+| **Usefulness:** can the owner use and check the result? | Every run shows before/after checks, the diff, a preview and a Board thread. A `.patch` to apply. Nothing ships unverified. |
+| **Creativity** | A night-shift factory that reproduces the bug before fixing it. Board posts trigger runs. The same codemod runs on the server and inside the microVM. |
+| **Impact:** time, quality, or what's now possible | Chores close overnight with proof attached. On-call stops getting paged for missing retries. The nightly sweep keeps the backlog from growing back. |
+
+Ties go to usefulness, then impact.
+
+## Optional challenges
+- **Best use of Vercel Board** ($200 AI Gateway per eligible member, plus keyboards): trace a task
+  from intake → claim → threaded progress → checked result, and show how the owner inspects it
+  (`vercel board tasks list`, the UI's Board panel, or `npx vb inspect`). SlumberOps does all of
+  this: `lib/board.ts` and `app/api/board/[[...path]]/route.ts`.
+- **Best use of Factory Primitives:** show a Droid or Workstream producing a useful artifact and how
+  you validated it. SlumberOps: a two-Droid Workstream produces a patch, Vercel Sandbox validates it
+  before and after, and a failed live patch is retried once with the reviewed patch (`lib/droid.ts`).
+
+## Prizes (for reference)
+1st: $1,800 Vercel + $600 AI Gateway + Mac mini · 2nd: $900 + $300 + HomePod mini · 3rd: $450 + $150.
+Orion raffles **two Orion Sleep Systems** among the people on winning rosters.

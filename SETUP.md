@@ -8,6 +8,67 @@ each chip green. After each step, check `GET /api/health`: it reports the mode o
 
 ---
 
+## A. Claim hackathon credits and accounts (do this first, ≈10 min)
+
+Source: the official builder guide, https://sleigh-backlog-deck.vercel.app/guide. Follow it in this order.
+
+### A1. Vercel credits → https://credits.vercel.sh/
+1. Sign in with Vercel (GitHub login works) and pick **one team you can deploy to**. Use that same
+   team for everything below: SlumberOps, the eve agent, AI Gateway, Sandbox and Board.
+2. Redeem each code **separately** on that team:
+
+   | Code | What you get |
+   | --- | --- |
+   | `FACTORY-BUILD` | $50 of **AI Gateway** credits (pays for Factory Droid and eve model calls) |
+   | `FACTORY-BUILD-PRO` | Vercel **Pro trial** (longer Sandbox sessions, 300 s functions) |
+
+3. Check the credit balance and trial terms on the team. Eligibility and availability apply.
+
+### A2. Factory credits → voucher form
+1. Fill in the Factory credits form:
+   https://docs.google.com/forms/d/e/1FAIpQLSeGrWBCrzIOqP7xCAkZ7xBcWLSb1Z8Hg-pJuXVJRmV-oA7Nng/viewform
+2. Check your email for the Factory voucher. It's one per email address, while supplies last.
+
+### A3. Join the hackathon (every teammate)
+- Each teammate signs in and joins at https://community.vercel.com/hackathons/sleigh-the-backlog/rules
+- Choose **one** person to submit. Luma (https://luma.com/sleigh) only handles venue check-in.
+
+### A4. Connect Factory to Vercel AI Gateway (no API key needed)
+This spends your Vercel team's AI Gateway credits from Factory. The Factory Free plan supports it.
+1. Open https://app.factory.ai/ (or the desktop app). Start the Free plan if you're new.
+   - New account: on the *Connect a subscription* prompt, choose **Vercel AI Gateway**.
+   - Existing account: go to **Settings → BYOK**.
+2. **Sign in with Vercel**. Under *Authorize at least one team*, click **Authorize** next to the team
+   you credited (or **Authorize with SSO**), then **Allow Access**.
+3. Back in Factory, under *Choose your Vercel AI Gateway team*, pick the **same team** and click **Save**.
+4. Test it: start a session with a Gateway model and send
+   `Without using tools or editing files, reply with just the words "Sleigh ready".`
+   Then confirm the request in **Vercel → your team → AI Gateway → Logs** (it can take up to 90 s).
+
+### A5. Droid CLI (optional, for local Droid runs)
+```bash
+# install: https://docs.factory.com/droid-cli/quickstart
+cd slumberops && droid
+# in the session: /login (same Factory account) → /model → Custom Models → "Vercel AI Gateway"
+```
+If no team, model or log shows up: re-check **Settings → BYOK**, reopen `/model` after logging in,
+wait 90 s and clear the log filters. Then check the team's credit balance and budgets
+(https://vercel.com/docs/ai-gateway/observability-and-spend/budgets).
+
+> **SlumberOps' server-side Droid integration needs `FACTORY_API_KEY`** (step 3 below). The guide is
+> explicit that the app's Gateway connection does **not** supply an SDK key: create one per the Droid
+> SDK docs (https://docs.factory.com/sdk/typescript) and confirm SDK billing separately. Keep it
+> server-side only: never in code, recordings or client bundles.
+
+### A6. Vercel CLI + Board check
+```bash
+npm i -g vercel@latest
+vercel login                 # choose "Continue with GitHub" if that's how you signed up
+vercel board whoami          # confirms Board access and team (Board is experimental)
+```
+
+---
+
 ## 0. Tools to install (once)
 
 | Tool | Why | Install / check |
@@ -50,7 +111,15 @@ BOARD_CHANNEL=backlog      # optional, default "backlog"
 
 - On Vercel, the board acts as the project through its OIDC token: no secret to store.
 - Locally, it acts as **you** through your `vercel login`.
-- Look at the queue: `npx vb read backlog`, or `npx vb inspect` for the web inspector.
+- Look at the queue: `vercel board tasks list` / `npx vb read backlog`, or `npx vb inspect` for the web inspector.
+- CLI equivalents of what SlumberOps does (handy for the **Best use of Vercel Board** challenge demo):
+  ```bash
+  vercel board channels create backlog
+  vercel board tasks create backlog "Pricing link in the nav 404s"   # a human files a chore → watcher starts a run
+  vercel board tasks claim TASK_ID      # SlumberOps claims its own tasks automatically
+  vercel board reply TASK_ID "note"     # every state change is a threaded reply
+  vercel board tasks complete TASK_ID "verified at PREVIEW_URL"
+  ```
 - **Watcher** (posting to Board starts a run): deploy, then post from anywhere:
   `npx vb post backlog "Checkout crashes when the payments API returns 503"`. Vercel's board wakes
   `/api/board`, which runs the pipeline and replies in that thread. Only a *deployment's* own
@@ -90,7 +159,8 @@ npx eve deploy --non-interactive --yes                         # production
 ```
 
 - **Model access:** the agent uses Vercel **AI Gateway** (`agent/agent.ts`, model
-  `openai/gpt-6-luna-fast`). After `eve link`, OIDC handles it. Outside Vercel, set
+  `openai/gpt-6-luna-fast`), which is paid by the `FACTORY-BUILD` credits from A1. **Link the
+  eve project to the same team you redeemed credits on.** After `eve link`, OIDC handles it. Outside Vercel, set
   `AI_GATEWAY_API_KEY` (Vercel → AI Gateway → API Keys). To change the model:
   `npx eve set --model <id>`.
 - **eve-agent env vars:** `SLUMBEROPS_URL` (the deployed app URL, for the nightly schedule) and
@@ -166,6 +236,9 @@ Public repos work without a token. To keep runs bounded, at most 40 files are fe
 ---
 
 ## Checklist before the demo (≈10 min)
+
+- [ ] A1–A3 done: both Vercel codes redeemed on one team, Factory voucher claimed, every teammate joined
+- [ ] A4: "Sleigh ready" request visible in the AI Gateway logs
 
 - [ ] `vercel link && vercel env pull .env.local` → Sandbox chip green locally
 - [ ] Set `BOARD_MODE=vercel` locally and in Vercel env → Board chip green
