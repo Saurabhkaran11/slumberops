@@ -192,7 +192,7 @@ export async function runPipeline(
         log(`Loaded ${ws.label}`, "slumberops", "live");
       } catch (err) {
         // Never report a "fix" for someone's repo using a different codebase: stop with the reason.
-        throw new Error(`Could not load ${repoUrl}: ${errorMessage(err)}. Check that the repo exists and is public (or set GITHUB_TOKEN).`);
+        throw new Error(`Could not load ${repoUrl}: ${errorMessage(err)}. Check that the repository exists and is public.`);
       }
     } else {
       const p = getPreset(CATEGORY_TO_PRESET[category]) ?? PRESETS[0];

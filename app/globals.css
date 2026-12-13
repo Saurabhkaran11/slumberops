@@ -1,44 +1,89 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-night-950: #070b1a;
-  --color-night-900: #0c1229;
-  --color-night-800: #131b3a;
-  --color-night-700: #1d2752;
-  --color-moon: #fde68a;
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  /* Midnight ink palette: calm surfaces, one warm lamp accent, status pairs always shown with icons. */
+  --color-ink: #0f1526;
+  --color-panel: #151c31;
+  --color-raise: #1c2440;
+  --color-rule: #29334f;
+  --color-text: #e9edf6;
+  --color-muted: #a6b0c7;
+  --color-faint: #8590ab;
+  --color-lamp: #f4c46a;
+  --color-pass: #5fd4a5;
+  --color-fail: #f28b82;
 }
 
 html {
   color-scheme: dark;
+  background: var(--color-ink);
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgba(253, 230, 138, 0.06), transparent 60%),
-    var(--color-night-950);
-  color: #e5e7eb;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-ui), system-ui, sans-serif;
 }
 
-.stars {
-  background-image:
-    radial-gradient(1px 1px at 20px 30px, #fff8, transparent),
-    radial-gradient(1px 1px at 120px 80px, #fff6, transparent),
-    radial-gradient(1.5px 1.5px at 220px 40px, #fff9, transparent),
-    radial-gradient(1px 1px at 320px 120px, #fff5, transparent),
-    radial-gradient(1px 1px at 420px 60px, #fff7, transparent);
-  background-size: 480px 160px;
+:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.55); }
-  100% { box-shadow: 0 0 0 10px rgba(253, 230, 138, 0); }
+::selection {
+  background: rgb(244 196 106 / 0.3);
 }
-.pulse-ring { animation: pulse-ring 1.2s ease-out infinite; }
+
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 120ms, filter 120ms, color 120ms;
+  }
+  .btn-primary {
+    background: var(--color-lamp);
+    color: var(--color-ink);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-rule);
+    background: var(--color-raise);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover {
+    background: #232c4b;
+  }
+  .btn-ghost {
+    color: var(--color-muted);
+  }
+  .btn-ghost:hover {
+    color: var(--color-text);
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner { animation: spin 0.9s linear infinite; }
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.progress-active { animation: breathe 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-ring { animation: none; }
+  .spinner, .progress-active { animation: none; }
 }
