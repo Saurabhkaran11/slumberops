@@ -14,6 +14,16 @@ autopilot every night.
 
 ---
 
+## Screenshots
+
+Dark is the default. Light mode and the optional liquid glass style are under the sun and glass buttons in the header, or **Settings → Appearance**. Add `?theme=light` or `?glass=1` to any URL to preview them.
+
+| Before: dark (default) | After: light | After: liquid glass |
+| --- | --- | --- |
+| ![Overview, dark](docs/screenshots/before-overview.png) | ![Overview, light](docs/screenshots/after-overview-light.png) | ![Overview, liquid glass](docs/screenshots/after-overview-glass.png) |
+| ![Landing, dark](docs/screenshots/before-landing.png) | ![Landing, light](docs/screenshots/after-landing-light.png) | ![Landing, liquid glass](docs/screenshots/after-landing-glass.png) |
+| ![Backlog, dark](docs/screenshots/before-backlog.png) | ![Backlog, light](docs/screenshots/after-backlog-light.png) | ![Overview, light glass](docs/screenshots/after-overview-light-glass.png) |
+
 ## Why it matters
 
 Small chores are never urgent enough for a sprint, so they pile up, page on-call at 2 AM, and

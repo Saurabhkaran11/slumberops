@@ -18,6 +18,12 @@ Dark-first, nighttime identity: a midnight-ink canvas, a gold moon as the brand 
 Type: Geist (UI) and Geist Mono (code, IDs, diffs only). Scale: 12 / 14 / 16 / 18 / 24 / 36–60 px.
 Spacing: Tailwind's 4 px unit used in 8 px steps (2, 4, 6, 8 …). Radii: 6 px controls, 8 px inner cards, 12 px panels.
 
+## Themes
+
+- **Dark** (default) and **Light** swap the same CSS variables (`:root` and `:root[data-theme="light"]`), so every component follows automatically. Light values are contrast-checked for white surfaces.
+- **Liquid glass** (`:root[data-glass="on"]`) is opt-in: panels, header and sidebar become translucent (55 to 60%) with a 24 px backdrop blur over an ambient sky. It turns off under `prefers-reduced-transparency`.
+- A script in `<head>` applies the saved choice before first paint, so there is no flash. `?theme=light|dark` and `?glass=1` override it for one visit.
+
 ## Components (`app/_components/ui.tsx`)
 
 - `StatusBadge` + `StatusMark`: Waiting, Running, Completed, Failed, Warning. Icon + word + color, never color alone.
