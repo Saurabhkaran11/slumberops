@@ -1,17 +1,25 @@
 {
-  "name": "vercel-hackathon",
+  "name": "slumberops",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@factory/droid-sdk": "^0.12.0",
+    "@vercel/board": "^0.80.0",
+    "@vercel/oidc": "^6.0.0",
+    "@vercel/sandbox": "^5.3.1",
+    "eve": "^1.11.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -22,5 +30,8 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

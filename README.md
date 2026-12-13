@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌙 SlumberOps
 
-## Getting Started
+**Your backlog runs overnight. You sleep.**
 
-First, run the development server:
+SlumberOps is an autonomous software factory for the neglected backlog: broken links, accessibility
+debt, flaky API calls, repetitive chores. You file an item in plain English (or paste a GitHub repo).
+An **eve** agent triages it, **Vercel Board** queues it as a durable task, a **Factory Droid
+Workstream** patches it, a **Vercel Sandbox** microVM *proves* the fix by reproducing the bug first,
+and **Vercel** ships a preview. It runs from any phone with zero setup, and it keeps running on
+autopilot every night.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Built for **Sleigh the Backlog** · Vercel × Factory × Orion Hackathon, San Francisco.
+> *Don't bring your backlog home for the holidays. Sleep soundly.*
+
+---
+
+## Why it matters
+
+Small chores are never urgent enough for a sprint, so they pile up, page on-call at 2 AM, and
+follow engineers home for the holidays. SlumberOps works the night shift instead, and it never ships
+a fix it hasn't verified.
+
+## Features
+
+- **1-tap live presets, no sign-in.** Three real neglected codebases with real bugs:
+  - 🔗 **Broken Links & SEO Hygiene**: dead links, missing titles/meta, unsafe `target=_blank`
+  - ♿ **Accessibility & Contrast**: WCAG contrast math, unnamed buttons, missing alt/lang/labels
+  - 🛟 **API Error Resilience**: fault-injected retries, timeouts, typed 4xx errors, URL encoding
+- **Custom mode.** Paste a public GitHub repo and/or plain-English tasks. SlumberOps scans the repo,
+  auto-fixes the safe classes, verifies the result, and hands you a `.patch`.
+- **Proof, not promises.** Every run executes the checks on the original code first (they must
+  fail), then on the patch (they must pass), in the same microVM.
+- **Live stream or Fast-forward.** Real sponsor services with visible pacing, or a fully local run in
+  under 5 s as a stage-safe backup.
+- **Never hangs.** Every step has a timeout and a real fallback. The UI labels each event `live` or
+  `fallback`.
+- **Autopilot.** Vercel Cron nightly sweep, an eve schedule, and a Board watcher: post a chore to
+  `#backlog` (or from Slack/GitHub via Board sync) and it's handled by morning.
+- **Works on any device.** Single column on phones, split stream + preview on desktop.
+
+## How it works
+
+```
+device ─► /api/sleigh (SSE) ─► eve triage ─► Vercel Board task (claimed, threaded audit log)
+       ─► Vercel Sandbox: reproduce bugs ─► Factory Droids: Diagnose & Patch ∥ Verify & Test
+       ─► Vercel Sandbox: verify patch ─► Vercel preview deployment ─► Board task completed
+States: QUEUED → TRIAGED → DROID_WORKING → SANDBOX_VERIFIED | FALLBACK_VERIFIED → SHIPPED (or FAILED)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Full HLD/LLD, latency budget and data models: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Sponsor tech
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Sponsor | What SlumberOps uses it for |
+| --- | --- |
+| **Vercel** | Next.js 16 on Vercel Functions, `@vercel/board` (queue, tasks, threads, watcher), `@vercel/sandbox` (Firecracker microVM, network deny-all), Deployments API (preview URLs), Vercel Cron, OIDC, AI Gateway |
+| **Vercel eve** | `eve-agent/`: durable triage agent with a `triage_backlog` tool, Board extension, nightly schedule |
+| **Factory** | `@factory/droid-sdk`: Workstreams (`workstreams.start`) or two parallel Droid sessions |
+| **Orion** | The point of it all: uninterrupted, temperature-perfect sleep, with no late-night babysitting |
 
-## Learn More
+## Quickstart
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev                 # http://localhost:3000, no keys needed
+npm run smoke               # in another terminal: 60-second end-to-end check
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Deploy:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+vercel link
+vercel env pull .env.local  # Sandbox OIDC for local runs
+vercel deploy --prod
+```
 
-## Deploy on Vercel
+The eve agent deploys separately: `cd eve-agent && npm install && npx eve deploy`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Every tool and API key, step by step: [SETUP.md](SETUP.md).** Copy `.env.example` to `.env.local`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 60-second smoke test
+
+`npm run smoke` (or `BASE_URL=https://your-app.vercel.app npm run smoke`) checks:
+1. `/api/health` responds and lists the mode of each integration
+2. each of the 3 presets reaches **SHIPPED**
+3. the bugs reproduce before the patch, and all checks pass after it
+4. each preview URL responds
+5. the polling fallback has the run's events
+6. the Board `#backlog` queue lists the tasks
+7. invalid requests are rejected with 400
+
+Manual check: open the app on your phone, tap a preset, watch 5 green steps, open the preview.
+
+## Demo
+
+The 3-minute script, slide outline and judge Q&A are in **[docs/DEMO.md](docs/DEMO.md)**.
+
+## Project structure
+
+```
+app/            UI (page.tsx) + API routes (sleigh, board, backlog, health, autopilot) + /preview
+lib/            pipeline, state machine, sponsor adapters, presets & fixtures
+eve-agent/      standalone eve triage agent
+scripts/        smoke test
+docs/           architecture, demo script
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

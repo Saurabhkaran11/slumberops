@@ -1,0 +1,177 @@
+# SlumberOps setup: every tool and API key
+
+SlumberOps runs with **zero keys**: every sponsor integration has a real local fallback, and the UI
+chips show **live** (green) or **fallback** (amber) for each one. Add keys in the order below to turn
+each chip green. After each step, check `GET /api/health`: it reports the mode of every integration.
+
+> Never commit `.env.local`. Put production values in **Vercel → Project → Settings → Environment Variables**.
+
+---
+
+## 0. Tools to install (once)
+
+| Tool | Why | Install / check |
+| --- | --- | --- |
+| Node.js ≥ 22.18 (26 recommended) | Next.js 16, Board SDK, eve | `node -v` |
+| Vercel CLI | link, env pull, deploy, crons | `npm i -g vercel` then `vercel login` |
+| Git + GitHub account | Vercel deploys from a repo (or `vercel deploy` directly) | `git --version` |
+| Factory account | Droid SDK API key | https://app.factory.ai |
+| (optional) `gh` CLI | open PRs with patches later | `brew install gh` |
+
+`npm install` in the repo root installs the SDKs: `@vercel/board`, `@vercel/sandbox`,
+`@factory/droid-sdk`, `@vercel/oidc`, `eve`.
+
+---
+
+## 1. Vercel project + OIDC (unlocks Sandbox, Board, eve auth)
+
+Run from the repo root:
+
+```bash
+vercel link                  # create/link the "slumberops" project on your team
+vercel env pull .env.local   # writes VERCEL_OIDC_TOKEN (valid ~12h; re-run when it expires)
+```
+
+- **Vercel Sandbox**: deployed on Vercel, it authenticates automatically with the deployment's
+  OIDC token. Locally, `VERCEL_OIDC_TOKEN` from `vercel env pull` is enough.
+  - Alternative (CI/other hosts): set `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID`.
+    Create the token at https://vercel.com/account/tokens, scoped to your team. Team ID: Team →
+    Settings → General. Project ID: Project → Settings → General.
+  - Sandbox has to be available on your team (Sandbox is in Vercel's dashboard sidebar).
+- Check: the **Vercel Sandbox** chip turns green, and runs report `SANDBOX_VERIFIED` (not `FALLBACK_VERIFIED`).
+
+## 2. Vercel Board (durable queue + audit log)
+
+```bash
+# .env.local and Vercel env
+BOARD_MODE=vercel
+BOARD_CHANNEL=backlog      # optional, default "backlog"
+```
+
+- On Vercel, the board acts as the project through its OIDC token: no secret to store.
+- Locally, it acts as **you** through your `vercel login`.
+- Look at the queue: `npx vb read backlog`, or `npx vb inspect` for the web inspector.
+- **Watcher** (posting to Board starts a run): deploy, then post from anywhere:
+  `npx vb post backlog "Checkout crashes when the payments API returns 503"`. Vercel's board wakes
+  `/api/board`, which runs the pipeline and replies in that thread. Only a *deployment's* own
+  credentials register watchers, so this works on Vercel, not on `next dev`.
+- Without `BOARD_MODE=vercel`, an in-process board (`local({ memory: true })`) is used: same API,
+  and the UI's Board panel still shows tasks and threaded updates.
+
+## 3. Factory Droid (autonomous patching)
+
+```bash
+FACTORY_API_KEY=fk-...          # https://app.factory.ai → Settings → API Keys
+DROID_TIMEOUT_MS=90000          # optional; if a run takes longer, the reviewed patch is used
+# optional: a real Factory Workstream on a running Droid daemon
+DROID_DAEMON_URL=ws://127.0.0.1:XXXX
+```
+
+- With only `FACTORY_API_KEY`, two Droid sessions run **in parallel** through `run()` from
+  `@factory/droid-sdk/node` (Diagnose & Patch ∥ Verify & Test). If no `droid` binary is installed,
+  the SDK downloads Factory's release to `~/.factory/sdk-droid/` and checks its SHA-256 first.
+- With `DROID_DAEMON_URL` too, it starts a **Workstream** via `droid.unstable.workstreams.start()`.
+  The account needs Workstreams access.
+- **Hosting note:** Droid needs a writable home directory and a long-running process. It works on
+  your laptop (`npm run dev` / `npm start`) and on any Node host. On Vercel Functions, set
+  `DROID_DAEMON_URL` to a daemon you run elsewhere. Otherwise SlumberOps falls back to the reviewed
+  deterministic patch after the timeout. A Droid patch that fails sandbox verification is retried
+  once with the reviewed patch (bounded retry).
+- For the stage demo, run the laptop as the host with `FACTORY_API_KEY` set, so Droid runs live.
+
+## 4. eve agent (durable triage) — `eve-agent/`
+
+```bash
+cd eve-agent
+npm install
+npx eve link --non-interactive --project slumberops-triage   # creates/links a Vercel project
+npx eve dev            # local: http://127.0.0.1:2000 (model calls go through Vercel AI Gateway)
+npx eve deploy --non-interactive --yes                         # production
+```
+
+- **Model access:** the agent uses Vercel **AI Gateway** (`agent/agent.ts`, model
+  `openai/gpt-6-luna-fast`). After `eve link`, OIDC handles it. Outside Vercel, set
+  `AI_GATEWAY_API_KEY` (Vercel → AI Gateway → API Keys). To change the model:
+  `npx eve set --model <id>`.
+- **eve-agent env vars:** `SLUMBEROPS_URL` (the deployed app URL, for the nightly schedule) and
+  `CRON_SECRET` (same value as the app's).
+- **Board participation:** after deploying, tell the agent once (eve REPL or web chat):
+  *"Watch backlog. When someone posts, triage it and reply in the thread."*
+- **SlumberOps app env vars:**
+
+```bash
+EVE_AGENT_URL=https://slumberops-triage.vercel.app   # or http://127.0.0.1:2000 locally
+# Auth: on Vercel the app sends its OIDC token automatically (eve's vercelOidc() accepts it).
+EVE_AGENT_TOKEN=                 # optional explicit bearer token
+EVE_PROTECTION_BYPASS=           # optional: Deployment Protection bypass secret of the eve project
+EVE_TIMEOUT_MS=15000
+```
+
+- To call eve from the app across projects, add the app's project under the eve project's
+  **Settings → Deployment Protection → Trusted Sources**, or use the bypass secret above.
+
+## 5. Real Vercel preview deployments (Ship step)
+
+```bash
+VERCEL_TOKEN=...            # https://vercel.com/account/tokens (team scope)
+VERCEL_TEAM_ID=team_...     # needed if the token is team-scoped
+PREVIEW_PROJECT_NAME=slumberops-previews   # optional; created on the first deploy
+```
+
+Each verified preset fix is then deployed as a real static preview via `POST /v13/deployments`.
+Without a token, the built-in `/preview/<preset>` route serves the verified patch (and `?v=before`
+serves the broken original).
+
+## 6. Autopilot (scheduled sweeps)
+
+`vercel.json` registers a **Vercel Cron** job: `/api/autopilot` daily at 09:00 UTC (1 AM PST).
+
+```bash
+CRON_SECRET=<random 32+ chars>        # Vercel sends it as "Authorization: Bearer ..."
+AUTOPILOT_REPO_URL=https://github.com/you/your-repo   # optional; default runs all presets as canaries
+AUTOPILOT_TASKS="Nightly backlog sweep"               # optional
+```
+
+There are three layers of autopilot, and each works on its own:
+1. **Vercel Cron** → `/api/autopilot` (this app).
+2. **eve schedule** `eve-agent/agent/schedules/nightly-sweep.ts`, 1 AM Pacific.
+3. **Board watcher**: any new post in `#backlog` starts a run (step 2).
+
+> About ".automations": the installed Vercel CLI (v69) and the SDKs document no `.automations`
+> file format, so SlumberOps uses Vercel Cron, eve schedules and Board watchers instead, which are
+> all documented and verifiable. If your team has an Automations beta, point it at `GET /api/autopilot`.
+
+## 7. GitHub (custom repo mode)
+
+```bash
+GITHUB_TOKEN=ghp_...   # optional: raises GitHub's API limit from 60 to 5,000 requests/hour
+```
+
+Public repos work without a token. To keep runs bounded, at most 40 files are fetched
+(`REPO_MAX_FILES`).
+
+## 8. Tuning knobs (optional)
+
+| Var | Default | Meaning |
+| --- | --- | --- |
+| `PACE_MS` | 1200 | Visual pacing between stages in Live mode (0 in Fast-forward) |
+| `VERIFY_TIMEOUT_MS` | 15000 | Hard kill for each verification command |
+| `SANDBOX_CREATE_TIMEOUT_MS` | 20000 | Microvm boot budget before falling back |
+| `SANDBOX_MODE` | (auto) | `off` forces local verification |
+| `BOARD_TIMEOUT_MS` | 6000 | Per Board call |
+| `DEPLOY_TIMEOUT_MS` | 20000 | Vercel deployment API call |
+| `GITHUB_TIMEOUT_MS` | 12000 | Repo fetch |
+| `PUBLIC_URL` | (auto) | Origin used in preview links for Board-triggered runs |
+
+---
+
+## Checklist before the demo (≈10 min)
+
+- [ ] `vercel link && vercel env pull .env.local` → Sandbox chip green locally
+- [ ] Set `BOARD_MODE=vercel` locally and in Vercel env → Board chip green
+- [ ] Set `FACTORY_API_KEY` in `.env.local` → Droid chip green (run the demo from the laptop)
+- [ ] `cd eve-agent && npx eve deploy` → set `EVE_AGENT_URL` → eve chip green
+- [ ] Set `VERCEL_TOKEN` (+ `VERCEL_TEAM_ID`) → Deploy chip green
+- [ ] Set `CRON_SECRET` in Vercel, then `vercel deploy --prod`
+- [ ] Open the production URL on your phone, tap a preset, and confirm it reaches SHIPPED
+- [ ] Backup plan: switch on **Fast-forward**. It runs fully locally and finishes in under 5 s.
