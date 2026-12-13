@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { RunProvider } from "./_components/run-provider";
 import "./globals.css";
 
-const ui = Instrument_Sans({ variable: "--font-ui", subsets: ["latin"] });
-const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
+const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+const code = Geist_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "SlumberOps: hand off a backlog task, get back a tested fix",
@@ -20,7 +21,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${ui.variable} ${code.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2">
+          Skip to content
+        </a>
+        <RunProvider>{children}</RunProvider>
+      </body>
     </html>
   );
 }

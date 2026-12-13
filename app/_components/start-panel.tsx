@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AccessIcon, ChevronIcon, LinkIcon, ShieldIcon } from "./icons";
+import { PriorityTag } from "./ui";
 
 export type PresetSummary = {
   id: string;
@@ -20,6 +21,8 @@ const PRESET_ICON: Record<string, typeof LinkIcon> = {
 };
 
 type Props = {
+  tab?: "examples" | "custom";
+  onTabChange?: (t: "examples" | "custom") => void;
   presets: PresetSummary[];
   fastForward: boolean;
   onSpeedChange: (fast: boolean) => void;
@@ -28,14 +31,16 @@ type Props = {
   busy: boolean;
 };
 
-export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, onRunCustom, busy }: Props) {
-  const [tab, setTab] = useState<"examples" | "custom">("examples");
+export function StartPanel({ tab: tabProp, onTabChange, presets, fastForward, onSpeedChange, onRunPreset, onRunCustom, busy }: Props) {
+  const [tabState, setTabState] = useState<"examples" | "custom">("examples");
+  const tab = tabProp ?? tabState;
+  const setTab = (t: "examples" | "custom") => (onTabChange ? onTabChange(t) : setTabState(t));
   const [repoUrl, setRepoUrl] = useState("");
   const [tasks, setTasks] = useState("");
   const repoInvalid = repoUrl.trim() !== "" && !/^https?:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(repoUrl.trim());
 
   return (
-    <section aria-labelledby="start-heading" className="rounded-xl border border-rule bg-panel">
+    <section id="start" aria-labelledby="start-heading" className="scroll-mt-20 rounded-xl border border-rule bg-panel">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 pt-4">
         <h2 id="start-heading" className="sr-only">
           Start a run
@@ -54,7 +59,7 @@ export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, o
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id as typeof tab)}
               className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
-                tab === t.id ? "border-lamp text-text" : "border-transparent text-muted hover:text-text"
+                tab === t.id ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
               }`}
             >
               {t.label}
@@ -65,34 +70,46 @@ export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, o
       </div>
 
       {tab === "examples" ? (
-        <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" className="p-2">
-          <p className="px-3 pb-2 pt-2 text-sm text-muted">Each example is a small codebase with real bugs. Pick one to watch it get fixed.</p>
-          <ul className="divide-y divide-rule/70">
+        <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" className="p-4 sm:p-5">
+          <p className="pb-4 text-sm text-muted">Each example is a small codebase with real, reproducible bugs. Pick one to watch it get fixed and verified.</p>
+          <ul className="grid gap-3 md:grid-cols-3">
             {(presets.length ? presets : SKELETON).map((p) => {
               const Icon = PRESET_ICON[p.id] ?? LinkIcon;
+              const loading = !presets.length;
               return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    disabled={!presets.length || busy}
-                    onClick={() => onRunPreset(p)}
-                    className="group flex w-full items-center gap-4 rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-rule bg-ink text-lamp">
+                <li key={p.id} className="flex flex-col rounded-lg border border-rule bg-ink p-4 transition-colors hover:border-accent/50">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg border border-rule bg-panel text-accent">
                       <Icon width={18} height={18} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="font-medium text-text">{p.title}</span>
-                        {p.backlogItems.length > 0 && <span className="text-xs text-faint">{p.backlogItems.length} reported issues</span>}
-                      </span>
-                      <span className="mt-0.5 block text-sm text-muted">{p.tagline}</span>
-                    </span>
-                    <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-lamp sm:flex">
-                      Run
-                      <ChevronIcon className="transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </button>
+                    {p.priority && <PriorityTag priority={p.priority} />}
+                  </div>
+                  <h3 className="mt-3 font-medium text-text">{loading ? <span className="skeleton block h-5 w-40 rounded bg-raise" /> : p.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{p.tagline}</p>
+                  {p.backlogItems.length > 0 && (
+                    <details className="group mt-3 text-sm">
+                      <summary className="flex cursor-pointer list-none items-center gap-1 text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                        <ChevronIcon className="transition-transform group-open:rotate-90" />
+                        What it will fix ({p.backlogItems.length} reported issues)
+                      </summary>
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-faint">
+                        {p.backlogItems.map((i) => (
+                          <li key={i}>{i}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  <div className="mt-auto pt-4">
+                    <button
+                      type="button"
+                      disabled={loading || busy}
+                      onClick={() => onRunPreset(p)}
+                      aria-label={`Run example: ${p.title}`}
+                      className="btn-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {busy ? "A run is in progress" : "Run this example"}
+                    </button>
+                  </div>
                 </li>
               );
             })}
@@ -123,7 +140,7 @@ export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, o
               onChange={(e) => setRepoUrl(e.target.value)}
               aria-invalid={repoInvalid}
               aria-describedby="repo-help"
-              className="mt-1.5 w-full rounded-lg border border-rule bg-ink px-3 py-2.5 text-sm text-text placeholder:text-faint focus:border-lamp focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-rule bg-ink px-3 py-2.5 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none"
             />
             <p id="repo-help" className={`mt-1.5 text-xs ${repoInvalid ? "text-fail" : "text-faint"}`}>
               {repoInvalid
@@ -142,7 +159,7 @@ export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, o
               value={tasks}
               onChange={(e) => setTasks(e.target.value)}
               aria-describedby="tasks-help"
-              className="mt-1.5 w-full resize-y rounded-lg border border-rule bg-ink px-3 py-2.5 text-sm text-text placeholder:text-faint focus:border-lamp focus:outline-none"
+              className="mt-1.5 w-full resize-y rounded-lg border border-rule bg-ink px-3 py-2.5 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none"
             />
             <p id="tasks-help" className="mt-1.5 text-xs text-faint">
               Plain English, one issue per line. Without a repo, the task runs on the matching example codebase.
@@ -151,7 +168,7 @@ export function StartPanel({ presets, fastForward, onSpeedChange, onRunPreset, o
           <button
             type="submit"
             disabled={busy || repoInvalid || (!repoUrl.trim() && !tasks.trim())}
-            className="rounded-lg bg-lamp px-4 py-2.5 text-sm font-semibold text-ink transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Start run
           </button>
@@ -173,7 +190,7 @@ function SpeedSwitch({ fastForward, onChange, disabled }: { fastForward: boolean
           <label
             key={o.label}
             title={o.hint}
-            className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lamp ${
+            className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
               fastForward === o.v ? "bg-raise text-text" : "text-muted hover:text-text"
             }`}
           >
@@ -189,7 +206,7 @@ function SpeedSwitch({ fastForward, onChange, disabled }: { fastForward: boolean
 
 const SKELETON: PresetSummary[] = [1, 2, 3].map((i) => ({
   id: `s${i}`,
-  title: "Loading example",
+  title: "",
   emoji: "",
   tagline: " ",
   category: "",

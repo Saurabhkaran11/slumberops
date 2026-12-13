@@ -102,7 +102,8 @@ export class BoardRun {
       task.description,
       `run: \`${this.runId}\``,
     ].join("\n\n");
-    const labels = { run: this.runId, category: task.category, priority: task.priority };
+    const source = task.source.kind === "preset" ? `example:${task.source.presetId}` : task.source.repoUrl ? task.source.repoUrl.replace(/^https?:\/\/github\.com\//, "") : "text";
+    const labels = { run: this.runId, category: task.category, priority: task.priority, source };
     const create = (b: Board) =>
       b.tasks.create(BOARD_CHANNEL, { text, labels, id: `${this.runId}-task`, claim: true, lease: 600 });
 

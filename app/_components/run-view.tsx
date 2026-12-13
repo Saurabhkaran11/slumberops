@@ -7,6 +7,8 @@ import { categoryLabel, formatDuration, type RunView, type StepView } from "./ru
 
 type Props = {
   title: string;
+  /** Key facts shown under the title (run ID, source, start time…). */
+  facts?: Array<[string, React.ReactNode]>;
   view: RunView;
   events: PipelineEvent[];
   startedAt: number;
@@ -15,7 +17,7 @@ type Props = {
   onRetry: () => void;
 };
 
-export function RunScreen({ title, view, events, startedAt, connectionError, onBack, onRetry }: Props) {
+export function RunScreen({ title, facts, view, events, startedAt, connectionError, onBack, onRetry }: Props) {
   const running = !view.finished && !connectionError;
   const elapsed = useElapsed(startedAt, running, view.elapsedMs);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -66,7 +68,7 @@ export function RunScreen({ title, view, events, startedAt, connectionError, onB
         className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
         title={running ? "Available when the run finishes" : undefined}
       >
-        <ArrowLeftIcon /> New run
+        <ArrowLeftIcon /> Start another run
       </button>
 
       {/* Header + outcome */}
@@ -77,11 +79,21 @@ export function RunScreen({ title, view, events, startedAt, connectionError, onB
               {title}
             </h1>
             {view.workspace && <p className="mt-1 truncate text-sm text-faint">{view.workspace}</p>}
+            {facts && facts.length > 0 && (
+              <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+                {facts.map(([k, v]) => (
+                  <div key={k} className="flex gap-1.5">
+                    <dt className="text-faint">{k}</dt>
+                    <dd className="text-muted">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
           <RunStatusTag tone={tone} elapsedMs={elapsed} />
         </div>
 
-        <div className={`mt-5 rounded-lg border-l-4 py-1 pl-4 ${tone === "failed" ? "border-fail" : tone === "done" ? "border-pass" : "border-lamp"}`} aria-live="polite">
+        <div className={`mt-5 rounded-lg border-l-4 py-1 pl-4 ${tone === "failed" ? "border-fail" : tone === "done" ? "border-pass" : "border-accent"}`} aria-live="polite">
           <p className="text-base font-medium text-text sm:text-lg">{headline}</p>
           <p className="mt-1 max-w-[70ch] text-sm text-muted">{detail}</p>
         </div>
@@ -140,7 +152,7 @@ export function RunScreen({ title, view, events, startedAt, connectionError, onB
 
 function RunStatusTag({ tone, elapsedMs }: { tone: "done" | "failed" | "active"; elapsedMs: number }) {
   const label = tone === "done" ? "Completed" : tone === "failed" ? "Failed" : "Running";
-  const cls = tone === "done" ? "border-pass/40 text-pass" : tone === "failed" ? "border-fail/40 text-fail" : "border-lamp/40 text-lamp";
+  const cls = tone === "done" ? "border-pass/40 text-pass" : tone === "failed" ? "border-fail/40 text-fail" : "border-accent/40 text-accent";
   return (
     <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${cls}`}>
       <StatusMark status={tone} size={14} />
@@ -159,7 +171,7 @@ function Progress({ steps }: { steps: StepView[] }) {
           <span
             key={s.key}
             className={`h-1.5 flex-1 rounded-full ${
-              s.status === "done" ? "bg-pass" : s.status === "failed" ? "bg-fail" : s.status === "active" ? "progress-active bg-lamp/60" : "bg-rule"
+              s.status === "done" ? "bg-pass" : s.status === "failed" ? "bg-fail" : s.status === "active" ? "progress-active bg-accent/60" : "bg-rule"
             }`}
           />
         ))}
@@ -269,7 +281,7 @@ function StepDetail({ step, view }: { step: StepView; view: RunView }) {
           {view.notes.map((n) => (
             <div key={n.droid}>
               <p className="font-medium text-text">{n.droid === "diagnose-patch" ? "Fixing agent" : "Reviewing agent"}</p>
-              <p className="mt-0.5 line-clamp-4 whitespace-pre-line">{n.text}</p>
+              <p className="mt-0.5 line-caccent-4 whitespace-pre-line">{n.text}</p>
             </div>
           ))}
         </div>
@@ -285,7 +297,7 @@ function StepDetail({ step, view }: { step: StepView; view: RunView }) {
       return view.ship ? (
         <p>
           {view.ship.detail}.{" "}
-          <a href={view.ship.previewUrl} target="_blank" rel="noopener noreferrer" className="text-lamp underline-offset-2 hover:underline">
+          <a href={view.ship.previewUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">
             {view.ship.kind === "patch-bundle" ? "Open repository" : "Open preview"}
           </a>
         </p>
@@ -330,7 +342,7 @@ function Evidence({ view, events, previewable, running }: { view: RunView; event
             aria-controls={`rpanel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors ${
-              tab === t.id ? "border-lamp text-text" : "border-transparent text-muted hover:text-text"
+              tab === t.id ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
             }`}
           >
             {t.label}

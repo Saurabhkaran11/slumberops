@@ -1,225 +1,185 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { IntegrationStatus, PipelineEvent } from "@/lib/types";
-import { MoonIcon } from "./_components/icons";
-import { deriveRun, STEPS } from "./_components/run-model";
-import { RunScreen } from "./_components/run-view";
-import { StartPanel, type PresetSummary } from "./_components/start-panel";
-import { RecentRuns, ServiceStatus, type BoardFeed } from "./_components/status";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { MoonIcon, StatusMark } from "./_components/icons";
+import { useRuns } from "./_components/run-provider";
+import { STEPS } from "./_components/run-model";
+import { StartPanel } from "./_components/start-panel";
+import { RecentRuns, ServiceStatus, servicesList } from "./_components/status";
+import { type BoardList, ErrorNote, Tooltip, useJson } from "./_components/ui";
 
-type Payload = { presetId?: string; repoUrl?: string; tasks?: string };
-type ActiveRun = { title: string; payload: Payload; startedAt: number };
+export default function Landing() {
+  const router = useRouter();
+  const { health, healthError, presets, fastForward, setFastForward, running, start } = useRuns();
+  const board = useJson<BoardList>("/api/backlog?limit=8", 30000);
+  const [tab, setTab] = useState<"examples" | "custom">("examples");
+  const [startError, setStartError] = useState<string | null>(null);
 
-export default function Home() {
-  const [presets, setPresets] = useState<PresetSummary[]>([]);
-  const [health, setHealth] = useState<IntegrationStatus | null>(null);
-  const [healthError, setHealthError] = useState(false);
-  const [fastForward, setFastForward] = useState(false);
-  const [events, setEvents] = useState<PipelineEvent[]>([]);
-  const [run, setRun] = useState<ActiveRun | null>(null);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
-  const [boardFeed, setBoardFeed] = useState<BoardFeed | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    fetch("/api/health", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d: { status: IntegrationStatus; presets: PresetSummary[] }) => {
-        setHealth(d.status);
-        setPresets(d.presets);
-      })
-      .catch(() => setHealthError(true));
-  }, []);
-
-  const refreshBoard = useCallback(() => {
-    fetch("/api/backlog", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d: BoardFeed) => setBoardFeed(d))
-      .catch(() => undefined);
-  }, []);
-  useEffect(() => refreshBoard(), [refreshBoard]);
-
-  const view = useMemo(() => deriveRun(events), [events]);
-  useEffect(() => {
-    if (view.finished) refreshBoard();
-  }, [view.finished, refreshBoard]);
-
-  const ingest = useCallback((e: PipelineEvent) => {
-    setEvents((prev) => (prev.some((p) => p.seq === e.seq) ? prev : [...prev, e].sort((a, b) => a.seq - b.seq)));
-  }, []);
-
-  /** Polling fallback if the stream drops mid-run (1 s cadence). */
-  const poll = useCallback(
-    async (runId: string, after: number) => {
-      let cursor = after;
-      for (let i = 0; i < 300; i++) {
-        await new Promise((r) => setTimeout(r, 1000));
-        const res = await fetch(`/api/sleigh?runId=${encodeURIComponent(runId)}&after=${cursor}`, { cache: "no-store" });
-        if (!res.ok) return false;
-        const { events: batch } = (await res.json()) as { events: PipelineEvent[] };
-        for (const e of batch) {
-          ingest(e);
-          cursor = Math.max(cursor, e.seq);
-          if (e.type === "run.completed" || e.type === "run.failed") return true;
-        }
-      }
-      return false;
-    },
-    [ingest],
-  );
-
-  const start = useCallback(
-    async (payload: Payload, title: string) => {
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-      setEvents([]);
-      setConnectionError(null);
-      setRun({ title, payload, startedAt: Date.now() });
-      window.scrollTo({ top: 0 });
-      let runId: string | null = null;
-      let lastSeq = -1;
-      let finished = false;
-      try {
-        const res = await fetch("/api/sleigh", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...payload, fastForward }),
-          signal: controller.signal,
-        });
-        if (!res.ok || !res.body) {
-          const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-          throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
-        }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          let idx: number;
-          while ((idx = buffer.indexOf("\n\n")) >= 0) {
-            const frame = buffer.slice(0, idx);
-            buffer = buffer.slice(idx + 2);
-            const data = frame
-              .split("\n")
-              .filter((l) => l.startsWith("data: "))
-              .map((l) => l.slice(6))
-              .join("\n");
-            if (!data) continue;
-            const e = JSON.parse(data) as PipelineEvent;
-            runId = e.runId;
-            lastSeq = e.seq;
-            ingest(e);
-            if (e.type === "run.completed" || e.type === "run.failed") finished = true;
-          }
-        }
-        if (!finished && runId) finished = await poll(runId, lastSeq);
-        if (!finished) throw new Error("The update stream ended before the run finished");
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        if (runId && !finished && (await poll(runId, lastSeq).catch(() => false))) return;
-        setConnectionError(err instanceof Error ? err.message : String(err));
-      }
-    },
-    [fastForward, ingest, poll],
-  );
-
-  const back = () => {
-    abortRef.current?.abort();
-    setRun(null);
-    setEvents([]);
-    setConnectionError(null);
+  const launch = async (payload: Parameters<typeof start>[0], title: string) => {
+    setStartError(null);
+    try {
+      const runId = await start(payload, title);
+      router.push(`/runs/${runId}`);
+    } catch (err) {
+      setStartError(err instanceof Error ? err.message : String(err));
+    }
   };
-  const running = !!run && !view.finished && !connectionError;
+  const focusStart = (t: "examples" | "custom") => {
+    setTab(t);
+    document.getElementById("start")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    requestAnimationFrame(() => (t === "custom" ? document.getElementById("repo") : document.getElementById("tab-examples"))?.focus({ preventScroll: true }));
+  };
 
   return (
     <div className="min-h-full">
-      <header className="border-b border-rule/70">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button type="button" onClick={() => !running && back()} className="flex items-center gap-2 text-text" aria-label="SlumberOps home">
-            <MoonIcon width={20} height={20} className="text-lamp" />
+      <header className="sticky top-0 z-20 border-b border-rule/70 bg-ink/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link href="/" className="flex items-center gap-2 text-text" aria-label="SlumberOps home">
+            <MoonIcon width={20} height={20} className="text-moon" />
             <span className="text-base font-semibold tracking-tight">SlumberOps</span>
-          </button>
-          {healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}
+          </Link>
+          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-3">
+            <Link href="/overview" className="btn-ghost">
+              Dashboard
+            </Link>
+            <span className="hidden sm:block">{healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}</span>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-8 px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        {run ? (
-          <RunScreen
-            key={run.startedAt}
-            title={run.title}
-            view={view}
-            events={events}
-            startedAt={run.startedAt}
-            connectionError={connectionError}
-            onBack={back}
-            onRetry={() => start(run.payload, run.title)}
+      <main id="main" className="mx-auto max-w-6xl space-y-16 px-4 pb-20 pt-12 sm:px-6 sm:pt-20">
+        {/* Hero */}
+        <section aria-labelledby="hero-title" className="max-w-3xl">
+          <h1 id="hero-title" className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-text sm:text-6xl">
+            Hand off a backlog task.
+            <br />
+            <span className="text-muted">Get back a tested fix.</span>
+          </h1>
+          <p className="mt-6 max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
+            Describe a bug or point at a repository. AI agents write the fix, an isolated sandbox proves it works, and you get a preview link and a patch.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={() => focusStart("custom")} className="btn-primary px-5 py-2.5 text-[15px]">
+              Start a run
+            </button>
+            <button type="button" onClick={() => focusStart("examples")} className="btn-secondary px-5 py-2.5 text-[15px]">
+              Try an example
+            </button>
+          </div>
+        </section>
+
+        {/* Services */}
+        <section aria-labelledby="services-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="services-title" className="text-lg font-semibold text-text">
+              The services behind every run
+            </h2>
+            <Link href="/integrations" className="text-sm text-accent hover:underline">
+              Integration details
+            </Link>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {health
+              ? servicesList(health).map((s) => (
+                  <li key={s.key} className="rounded-xl border border-rule bg-panel p-4">
+                    <div className="flex items-center justify-between">
+                      <s.Icon width={18} height={18} className="text-accent" />
+                      <Tooltip label={s.detail}>
+                        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.live ? "text-pass" : "text-muted"}`}>
+                          <StatusMark status={s.live ? "done" : "pending"} size={12} />
+                          {s.live ? "Live" : "Local stand-in"}
+                        </span>
+                      </Tooltip>
+                    </div>
+                    <p className="mt-3 text-sm font-medium text-text">{s.name}</p>
+                    <p className="mt-0.5 text-xs text-faint">{s.role}</p>
+                  </li>
+                ))
+              : Array.from({ length: 5 }, (_, i) => (
+                  <li key={i} className="rounded-xl border border-rule bg-panel p-4" aria-hidden>
+                    <span className="skeleton block h-4 w-8 rounded bg-raise" />
+                    <span className="skeleton mt-4 block h-4 w-28 rounded bg-raise" />
+                    <span className="skeleton mt-2 block h-3 w-36 rounded bg-raise" />
+                  </li>
+                ))}
+          </ul>
+          {healthError && <p className="mt-3 text-sm text-fail">Could not read service status. Runs may still work; reload to check again.</p>}
+        </section>
+
+        {/* Start */}
+        <div className="space-y-3">
+          <StartPanel
+            tab={tab}
+            onTabChange={setTab}
+            presets={presets}
+            fastForward={fastForward}
+            onSpeedChange={setFastForward}
+            busy={running}
+            onRunPreset={(p) => launch({ presetId: p.id }, p.title)}
+            onRunCustom={(repoUrl, tasks) =>
+              launch({ repoUrl: repoUrl || undefined, tasks: tasks || undefined }, repoUrl ? repoUrl.replace(/^https?:\/\/github\.com\//, "") : tasks.split("\n")[0].slice(0, 80))
+            }
           />
-        ) : (
-          <>
-            <div className="max-w-2xl">
-              <h1 className="text-3xl font-semibold leading-tight tracking-tight text-text sm:text-[2.6rem]">
-                Hand off a backlog task.
-                <br />
-                Get back a tested fix.
-              </h1>
-              <p className="mt-4 text-base text-muted sm:text-lg">
-                Describe a bug or point at a repo. AI agents write the fix, an isolated sandbox proves it works, and you get a preview link and a
-                patch.
-              </p>
-            </div>
+          {running && (
+            <p className="text-sm text-muted">
+              A run is in progress.{" "}
+              <Link href="/workflows" className="text-accent hover:underline">
+                Watch it
+              </Link>
+            </p>
+          )}
+          {startError && <ErrorNote title="The run could not start" detail={startError} />}
+        </div>
 
-            <StartPanel
-              presets={presets}
-              fastForward={fastForward}
-              onSpeedChange={setFastForward}
-              busy={running}
-              onRunPreset={(p) => start({ presetId: p.id }, p.title)}
-              onRunCustom={(repoUrl, tasks) =>
-                start({ repoUrl: repoUrl || undefined, tasks: tasks || undefined }, repoUrl ? repoUrl.replace(/^https?:\/\/github\.com\//, "") : tasks.split("\n")[0].slice(0, 80))
-              }
-            />
+        {/* Workflow */}
+        <section aria-labelledby="flow-title">
+          <h2 id="flow-title" className="text-lg font-semibold text-text">
+            What happens in a run
+          </h2>
+          <p className="mt-1 text-sm text-muted">Six steps, each recorded on the task board. A step only turns green when its result is confirmed.</p>
+          <ol className="mt-6 grid gap-6 md:grid-cols-6 md:gap-3">
+            {STEPS.map((s, i) => (
+              <li key={s.key} className="relative flex gap-3 md:flex-col md:gap-3">
+                <div className="flex flex-col items-center md:flex-row">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-accent/50 bg-panel text-sm font-medium tabular-nums text-accent">{i + 1}</span>
+                  {i < STEPS.length - 1 && <span aria-hidden className="mt-1 w-px flex-1 bg-rule md:ml-2 md:mt-0 md:h-px md:w-auto md:flex-1" />}
+                </div>
+                <div className="pb-2 md:pb-0">
+                  <p className="text-sm font-medium text-text">{s.title}</p>
+                  <p className="mt-0.5 text-xs text-faint">{s.service}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted" aria-label="Step status legend">
+            <li className="flex items-center gap-1.5">
+              <StatusMark status="pending" size={14} /> Waiting
+            </li>
+            <li className="flex items-center gap-1.5">
+              <StatusMark status="active" size={14} /> Running
+            </li>
+            <li className="flex items-center gap-1.5">
+              <StatusMark status="done" size={14} /> Completed
+            </li>
+            <li className="flex items-center gap-1.5">
+              <StatusMark status="failed" size={14} /> Failed, opens with the reason
+            </li>
+          </ul>
+        </section>
 
-            <HowItWorks />
-          </>
-        )}
-
-        <RecentRuns feed={boardFeed} />
+        <RecentRuns feed={board.data} />
       </main>
 
       <footer className="border-t border-rule/70">
-        <div className="mx-auto flex max-w-4xl flex-wrap justify-between gap-2 px-4 py-6 text-xs text-faint sm:px-6">
-          <span>Built for Sleigh the Backlog, a Vercel, Factory and Orion hackathon.</span>
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 text-xs text-faint sm:px-6">
+          <span>Built for Sleigh the Backlog, a Vercel, Factory and Orion hackathon. Sleep soundly.</span>
           <a href="https://github.com/Saurabhkaran11/slumberops" className="hover:text-text" target="_blank" rel="noopener noreferrer">
             Source and setup guide
           </a>
         </div>
       </footer>
     </div>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section aria-labelledby="how-heading">
-      <h2 id="how-heading" className="text-sm font-semibold text-text">
-        What happens in a run
-      </h2>
-      <ol className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-        {STEPS.map((s, i) => (
-          <li key={s.key} className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-rule text-xs tabular-nums text-muted">{i + 1}</span>
-            <span>
-              <span className="block text-sm text-text">{s.title}</span>
-              <span className="block text-xs text-faint">{s.service}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }
