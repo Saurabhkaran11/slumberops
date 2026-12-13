@@ -2,7 +2,7 @@
 
 SlumberOps runs with **zero keys**: every sponsor integration has a real local fallback, and the UI
 chips show **live** (green) or **fallback** (amber) for each one. Add keys in the order below to turn
-each chip green. After each step, check `GET /api/health`: it reports the mode of every integration.
+each chip green: **A** (credits) → **B** (deploy from GitHub) → sections 0–8 (details per integration). After each step, check `GET /api/health`: it reports the mode of every integration.
 
 > Never commit `.env.local`. Put production values in **Vercel → Project → Settings → Environment Variables**.
 
@@ -66,6 +66,62 @@ npm i -g vercel@latest
 vercel login                 # choose "Continue with GitHub" if that's how you signed up
 vercel board whoami          # confirms Board access and team (Board is experimental)
 ```
+
+---
+
+## B. Deploy to Vercel from GitHub (the path we used, ≈10 min)
+
+You need two Vercel projects from the **same repo**, both on the team where you redeemed `FACTORY-BUILD`.
+
+| Project | Root Directory | What it is | Env template |
+| --- | --- | --- | --- |
+| `slumberops` | `./` (default, Next.js) | the app + APIs | [`deploy/slumberops.env.example`](deploy/slumberops.env.example) |
+| `eve-agent` | `eve-agent` | the eve triage agent | [`deploy/eve-agent.env.example`](deploy/eve-agent.env.example) |
+
+### B1. Import the app
+1. On vercel.com, **Continue with GitHub**, then **Add New → Project → Import** `slumberops`. If the repo
+   is private and not listed, use **Adjust GitHub App Permissions** to grant Vercel access.
+2. Keep the defaults and click **Deploy**. It works with zero env vars, and Vercel Sandbox is live
+   automatically through the deployment's OIDC token.
+
+### B2. Import the eve agent
+1. **Add New → Project → Import** the same repo again, and set **Root Directory = `eve-agent`**.
+2. Deploy. Its URL looks like `https://eve-agent-<team-slug>.vercel.app`.
+
+### B3. Environment variables (import a file)
+1. Copy `deploy/slumberops.env.example` and fill it in: generate `CRON_SECRET` with
+   `openssl rand -hex 32`, and uncomment the keys you have.
+2. Go to Vercel → **slumberops → Settings → Environment Variables → Import .env**, and select
+   **Production + Preview**.
+3. Do the same on **eve-agent** with `deploy/eve-agent.env.example`, using the **same** `CRON_SECRET`.
+4. **Redeploy both** (Deployments → ⋯ → Redeploy). Env changes apply only to new deployments.
+
+> ⚠️ **Gotcha:** lines starting with `#` are **not imported**. A key you leave commented out
+> (`# FACTORY_API_KEY=...`) is silently skipped. Uncomment it and give it a value. Vercel also
+> rejects empty values.
+
+### B4. Let the app call the eve agent (Deployment Protection)
+New Vercel projects protect deployments with Vercel Authentication, so calls from the app get
+redirected to an SSO login page (HTTP 302). Pick one fix:
+
+- **Trusted Sources (recommended, no secret):** in **eve-agent → Settings → Deployment Protection
+  → Trusted Sources → Vercel Projects**, add **slumberops** (Production). The app sends its OIDC
+  token in both `Authorization` and `x-vercel-trusted-oidc-idp-token`.
+- **Bypass secret:** in **eve-agent → Settings → Deployment Protection → Protection Bypass for
+  Automation**, create a secret. Set it on **slumberops** as `EVE_PROTECTION_BYPASS`.
+
+Then set `EVE_AGENT_URL=https://eve-agent-<team-slug>.vercel.app` on **slumberops** and redeploy.
+
+### B5. Verify (60 s)
+```bash
+curl -s https://<app>.vercel.app/api/health          # each integration: live vs fallback
+curl -s -o /dev/null -w "%{http_code}\n" https://<app>.vercel.app/api/autopilot   # expect 401
+BASE_URL=https://<app>.vercel.app FAST=0 npm run smoke                            # full live check
+```
+Expected with the app env set: `board: vercel`, `sandbox: vercel`, runs reach `SANDBOX_VERIFIED →
+SHIPPED`, and the UI's Board panel shows the task as `completed` with its threaded updates.
+`eve: remote` appears once B4 is done, `droid: factory` once `FACTORY_API_KEY` is set, and
+`deploy: vercel-api` once `VERCEL_TOKEN` is set.
 
 ---
 

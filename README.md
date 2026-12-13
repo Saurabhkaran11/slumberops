@@ -78,7 +78,7 @@ The eve agent deploys separately: `cd eve-agent && npm install && npx eve deploy
 
 **Every tool, API key and hackathon credit (Vercel codes `FACTORY-BUILD` / `FACTORY-BUILD-PRO`,
 Factory voucher, AI Gateway connection), step by step: [SETUP.md](SETUP.md).** Copy `.env.example`
-to `.env.local`.
+to `.env.local`. Vercel import-ready env templates: [`deploy/`](deploy/).
 
 **Submitting? See [SUBMISSION.md](SUBMISSION.md)** for the copy-paste answers, video outline and
 judging map. Official builder guide: https://sleigh-backlog-deck.vercel.app/guide
