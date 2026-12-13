@@ -22,7 +22,11 @@ async function eveHeaders(): Promise<Record<string, string>> {
     // The eve channel's vercelOidc() auth accepts this deployment's OIDC token.
     const { getVercelOidcToken } = await import("@vercel/oidc");
     const token = await getVercelOidcToken().catch(() => undefined);
-    if (token) headers.authorization = `Bearer ${token}`;
+    if (token) {
+      headers.authorization = `Bearer ${token}`;
+      // Lets Vercel Deployment Protection admit us when this project is a Trusted Source of the eve project.
+      headers["x-vercel-trusted-oidc-idp-token"] = token;
+    }
   }
   if (process.env.EVE_PROTECTION_BYPASS) headers["x-vercel-protection-bypass"] = process.env.EVE_PROTECTION_BYPASS;
   return headers;
