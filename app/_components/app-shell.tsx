@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIcon,
   AgentIcon,
+  LinkIcon,
   BacklogIcon,
   CrossIcon,
   DeployIcon,
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/overview", label: "Overview", Icon: OverviewIcon },
   { href: "/backlog", label: "Backlog", Icon: BacklogIcon },
   { href: "/workflows", label: "Workflows", Icon: WorkflowIcon },
+  { href: "/examples", label: "Real-world examples", Icon: LinkIcon },
   { href: "/agents", label: "AI agents", Icon: AgentIcon },
   { href: "/reviews", label: "Patches and reviews", Icon: ReviewIcon },
   { href: "/deployments", label: "Deployments", Icon: DeployIcon },

@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { realWorldFor } from "@/lib/real-world";
+
 import { useState } from "react";
 import { AccessIcon, ChevronIcon, LinkIcon, ShieldIcon , LockIcon, CartIcon, UserIcon} from "./icons";
 import { PriorityTag } from "./ui";
@@ -100,6 +103,30 @@ export function StartPanel({ tab: tabProp, onTabChange, presets, fastForward, on
                           <li key={i}>{i}</li>
                         ))}
                       </ul>
+                    </details>
+                  )}
+                  {realWorldFor(p.id) && (
+                    <details className="group/rw mt-2 text-sm">
+                      <summary className="flex cursor-pointer list-none items-center gap-1 text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                        <ChevronIcon className="transition-transform group-open/rw:rotate-90" />
+                        Seen in real projects ({realWorldFor(p.id)!.refs.length})
+                      </summary>
+                      <ul className="mt-2 space-y-2">
+                        {realWorldFor(p.id)!.refs.map((r) => (
+                          <li key={r.url} className="text-xs leading-snug">
+                            <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                              {r.repo} {r.ref}
+                            </a>
+                            <span className="text-faint">
+                              {" "}
+                              {r.kind}, {r.status.toLowerCase()}. {r.matches}.
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link href="/examples" className="mt-2 inline-block text-xs text-accent hover:underline">
+                        All real-world examples
+                      </Link>
                     </details>
                   )}
                   <div className="mt-auto pt-4">

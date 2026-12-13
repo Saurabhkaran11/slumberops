@@ -39,6 +39,8 @@ a fix it hasn't verified.
   - 🔐 **Security Hardening**: open redirect, stored XSS, path traversal, unsalted MD5 passwords
   - 🛒 **Checkout Total Bugs**: floating-point rounding, stacking coupons, off-by-one free-shipping cutoff, price formatting
   - 🧾 **Signup Validation Bugs**: case-sensitive duplicate accounts, valid emails rejected, untrimmed input, weak passwords
+
+  Each example mirrors bugs real projects have filed and fixed (for example the Express open-redirect advisory, Supabase's case-insensitive email fix, WooCommerce's "Coupon applied twice"). The **Real-world examples** page (`/examples`) lists 18 verified issues, pull requests and advisories with their status and change type.
 - **Custom mode.** Paste a public GitHub repo and/or plain-English tasks. SlumberOps scans the repo,
   auto-fixes the safe classes, verifies the result, and hands you a `.patch`.
 - **Proof, not promises.** Every run executes the checks on the original code first (they must
