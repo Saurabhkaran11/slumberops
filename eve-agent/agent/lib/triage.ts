@@ -76,7 +76,7 @@ export function triage(input: { text: string; repoUrl?: string }): TriageResult 
       id: "verify-test",
       droid: "verify-test",
       title: "Verify & Test",
-      instructions: `Independently review the change for regressions and confirm every backlog item is covered by an automated check.\nBacklog:\n${bullet}\nReport risks and any additional checks worth adding.`,
+      instructions: `You run in parallel with the patching Droid, on a pristine copy of the code. Audit it independently: for each backlog item, name the root cause (file and line), the regression risk of fixing it, and whether verify.mjs has an automated check covering it.\nBacklog:\n${bullet}\nReport only: root causes, risks, and any additional checks worth adding.`,
     },
   ];
 

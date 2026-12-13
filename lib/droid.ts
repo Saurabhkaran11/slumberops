@@ -81,7 +81,7 @@ async function runSandboxDroids(
       });
     const [patch, review] = await Promise.all([
       exec(roots.patch, patchTask.instructions, "medium"),
-      exec(roots.review, `${reviewTask.instructions}\nDo not modify any files. Answer in at most 8 bullet points.`, "low"),
+      exec(roots.review, `${reviewTask.instructions}\nDo not modify any files. Answer in at most 8 short bullet points.`, "low"),
     ]);
     const patchOut = (await patch.stdout()).trim();
     if (patch.exitCode !== 0) throw new Error(`droid exec exited ${patch.exitCode}: ${tail(patchOut + (await patch.stderr()))}`);
@@ -141,7 +141,7 @@ async function runSdkDroids(
   try {
     const [patch, review] = await Promise.all([
       run(patchTask.instructions, { cwd: patchDir, autonomyLevel: AutonomyLevel.Medium, abortSignal: signal } as Parameters<typeof run>[1]),
-      run(`${reviewTask.instructions}\nDo not modify any files. Answer in at most 8 bullet points.`, {
+      run(`${reviewTask.instructions}\nDo not modify any files. Answer in at most 8 short bullet points.`, {
         cwd: reviewDir,
         autonomyLevel: AutonomyLevel.Low,
         abortSignal: signal,
