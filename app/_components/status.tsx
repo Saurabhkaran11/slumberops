@@ -15,20 +15,19 @@ export function servicesList(h: IntegrationStatus) {
   ];
 }
 
-/** Compact header disclosure: one status line, details on demand. */
+/** Compact header disclosure: configuration of each provider. Run-based health lives on the Overview. */
 export function ServiceStatus({ health }: { health: IntegrationStatus | null }) {
   if (!health) return <span className="text-sm text-faint">Checking services…</span>;
   const list = servicesList(health);
-  const live = list.filter((s) => s.live).length;
-  const all = live === list.length;
+  const hosted = list.filter((s) => s.live).length;
+  const all = hosted === list.length;
   return (
     <details className="group relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-rule px-3 py-1.5 text-sm text-muted transition-colors hover:text-text [&::-webkit-details-marker]:hidden">
         <span className={`h-2 w-2 rounded-full ${all ? "bg-pass" : "bg-warn"}`} aria-hidden />
         <span className="whitespace-nowrap">
-          {all ? "All services live" : `${live} of ${list.length}`}
-          <span className={all ? "" : "hidden sm:inline"}>{all ? "" : " services live"}</span>
-          <span className={all ? "hidden" : "sm:hidden"}> live</span>
+          {hosted} of {list.length}
+          <span className="hidden sm:inline"> providers configured</span>
         </span>
         <ChevronIcon className="rotate-90 transition-transform group-open:-rotate-90" />
       </summary>
@@ -40,7 +39,7 @@ export function ServiceStatus({ health }: { health: IntegrationStatus | null }) 
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-medium text-text">{s.name}</span>
-                  <span className={`text-xs ${s.live ? "text-pass" : "text-muted"}`}>{s.live ? "Live" : "Local stand-in"}</span>
+                  <span className={`text-xs ${s.live ? "text-pass" : "text-muted"}`}>{s.live ? "Configured" : "Local fallback"}</span>
                 </span>
                 <span className="block text-xs text-faint">{s.role}</span>
               </span>
@@ -48,7 +47,8 @@ export function ServiceStatus({ health }: { health: IntegrationStatus | null }) 
           ))}
         </ul>
         <p className="border-t border-rule px-3 pb-1 pt-2.5 text-xs text-faint">
-          A service shown as a local stand-in runs the same step on this server, so a run never stalls.
+          Configured means the server has credentials for the hosted provider. Whether recent runs actually used it is shown on{" "}
+          <Link href="/overview" className="text-accent hover:underline">Overview</Link>.
         </p>
       </div>
     </details>

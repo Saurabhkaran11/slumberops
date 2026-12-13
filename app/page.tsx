@@ -91,7 +91,7 @@ export default function Landing() {
                       <Tooltip label={s.detail}>
                         <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.live ? "text-pass" : "text-muted"}`}>
                           <StatusMark status={s.live ? "done" : "pending"} size={12} />
-                          {s.live ? "Live" : "Local stand-in"}
+                          {s.live ? "Configured" : "Local fallback"}
                         </span>
                       </Tooltip>
                     </div>

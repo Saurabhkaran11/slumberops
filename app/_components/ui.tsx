@@ -249,12 +249,24 @@ const STATE_WORDS: Record<string, string> = {
   DROID_WORKING: "Agents working",
   SANDBOX_VERIFIED: "Verified in Vercel Sandbox",
   FALLBACK_VERIFIED: "Verified locally",
-  SHIPPED: "Published",
+  SHIPPED: "Done",
   FAILED: "Failed",
+  NOTE: "Run summary",
 };
+/** Older runs wrote every outcome as "Preview: <url>", even a GitHub repository. Name the URL for what it is. */
+function describeOutcome(rest: string) {
+  const m = rest.match(/^Preview:\s+(https?:\/\/\S+)/);
+  if (!m) return rest;
+  const url = m[1];
+  if (/^https?:\/\/github\.com\//.test(url)) return `Patch ready, not deployed. Repository: ${url}`;
+  if (/\/preview\//.test(url)) return `Built-in preview: ${url}`;
+  return `Deployed preview: ${url}`;
+}
 /** Board updates start with a pipeline state token; show it as plain words. */
 export function humanizeUpdate(text: string) {
-  const m = text.match(/^([A-Z_]{5,})\s+([\s\S]*)$/);
+  const m = text.match(/^([A-Z_]{4,})\s+([\s\S]*)$/);
   if (!m || !STATE_WORDS[m[1]]) return text;
+  if (m[1] === "SHIPPED") return describeOutcome(m[2]);
+  if (m[1] === "NOTE") return m[2];
   return `${STATE_WORDS[m[1]]}: ${m[2]}`;
 }

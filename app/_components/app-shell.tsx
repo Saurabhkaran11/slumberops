@@ -121,7 +121,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="hidden text-sm text-faint lg:block">{NAV.find((n) => isActive(pathname, n.href))?.label ?? "Run"}</span>
             <div className="flex items-center gap-2">
               <AppearanceToggle />
-              {healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}
+              {/* Overview has the full service-health summary; avoid showing it twice there. */}
+              {pathname === "/overview" ? null : healthError ? <span className="text-sm text-fail">Services unreachable</span> : <ServiceStatus health={health} />}
             </div>
           </div>
         </header>

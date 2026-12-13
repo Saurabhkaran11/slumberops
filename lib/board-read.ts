@@ -72,3 +72,90 @@ export async function readThread(id: string): Promise<{ root: ThreadEntry & { la
     replies: (view.replies as unknown as Msg[]).map(toEntry),
   };
 }
+
+/* ── Run summaries ─────────────────────────────────────────────────────────
+   Derived only from what the Board recorded. Anything not recorded stays null so the UI can say
+   "not recorded" instead of guessing. */
+export type OutcomeKind = "vercel-deployment" | "built-in-preview" | "patch" | "repository-link";
+export type RunSummary = TaskRow & {
+  repo: string | null;
+  branch: string | null;
+  verification: { runtime: "vercel-sandbox" | "local"; passed: number; total: number; failingBefore: number | null } | null;
+  outcome: { kind: OutcomeKind; url: string } | null;
+  filesChanged: number | null;
+  lines: { added: number; removed: number } | null;
+  providers: { eve: string | null; droid: string | null } | null;
+  failure: string | null;
+  durationMs: number | null;
+};
+
+/** Classify a URL honestly: GitHub is a repository, slumberops-previews-* is a Vercel deployment, /preview/ is the app's built-in preview. */
+export function classifyUrl(url: string): OutcomeKind | "pull-request" | "commit" | "other" {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "github.com") {
+      if (/\/pull\/\d+/.test(u.pathname)) return "pull-request";
+      if (/\/commit\/[0-9a-f]{7,}/.test(u.pathname)) return "commit";
+      return "repository-link";
+    }
+    if (u.pathname.startsWith("/preview/")) return "built-in-preview";
+    if (u.hostname.endsWith(".vercel.app")) return "vercel-deployment";
+  } catch {
+    /* not a URL */
+  }
+  return "other";
+}
+
+function summarize(row: TaskRow, replies: ThreadEntry[]): RunSummary {
+  const texts = replies.map((r) => r.text);
+  const find = (re: RegExp) => texts.map((t) => t.match(re)).find(Boolean) ?? null;
+  const kv: Record<string, string> = {};
+  const note = texts.find((t) => t.startsWith("NOTE Run summary:"));
+  if (note) for (const part of note.replace("NOTE Run summary:", "").split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k) kv[k.trim()] = v.join("=").trim();
+  }
+  const ver = find(/^(SANDBOX|FALLBACK)_VERIFIED (\d+)\/(\d+) checks pass.*?\(before: (\d+) failing\)/);
+  const shipped = texts.find((t) => t.startsWith("SHIPPED "));
+  const url = shipped?.match(/https?:\/\/\S+/)?.[0].replace(/[).,]+$/, "") ?? null;
+  let outcome: RunSummary["outcome"] = null;
+  if (url) {
+    const k = kv.outcome === "patch-bundle" || /Patch ready/.test(shipped ?? "") ? "patch" : classifyUrl(url);
+    outcome = { kind: k === "pull-request" || k === "commit" || k === "other" ? "repository-link" : k, url };
+  }
+  const failed = texts.find((t) => t.startsWith("FAILED "));
+  const lines = kv.lines?.match(/\+(\d+)\/-(\d+)/);
+  const repoFromSource = row.source && !row.source.startsWith("example:") && row.source !== "text" ? row.source : null;
+  const repoFromUrl = outcome?.kind === "repository-link" || outcome?.kind === "patch" ? outcome.url.replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "") : null;
+  const start = row.createdAt ? Date.parse(row.createdAt) : NaN;
+  const end = row.state === "completed" || row.state === "failed" ? Date.parse(row.updatedAt ?? "") : NaN;
+  return {
+    ...row,
+    repo: kv.repo ?? repoFromSource ?? repoFromUrl,
+    branch: kv.branch && kv.branch !== "unknown" ? kv.branch : null,
+    verification: ver
+      ? { runtime: ver[1] === "SANDBOX" ? "vercel-sandbox" : "local", passed: Number(ver[2]), total: Number(ver[3]), failingBefore: Number(ver[4]) }
+      : null,
+    outcome,
+    filesChanged: kv.files ? Number(kv.files) : null,
+    lines: lines ? { added: Number(lines[1]), removed: Number(lines[2]) } : null,
+    providers: note ? { eve: kv.eve ?? null, droid: kv.droid ?? null } : null,
+    failure: failed ? failed.replace(/^FAILED\s+/, "") : null,
+    durationMs: Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : null,
+  };
+}
+
+export async function listRunSummaries(limit = 12): Promise<{ mode: string; runs: RunSummary[] }> {
+  const { mode, tasks } = await listTasks(limit);
+  const runs = await Promise.all(
+    tasks.map(async (t) => {
+      try {
+        const th = await readThread(t.id);
+        return summarize(t, th.replies);
+      } catch {
+        return summarize(t, []);
+      }
+    }),
+  );
+  return { mode, runs };
+}

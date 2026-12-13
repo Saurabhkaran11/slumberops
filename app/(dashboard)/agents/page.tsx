@@ -36,7 +36,7 @@ export default function AgentsPage() {
                     <span className="block text-xs text-faint">{DETAIL[s.key].purpose}</span>
                   </span>
                 </span>
-                <StatusBadge tone={s.live ? "done" : "pending"}>{s.live ? "Live" : "Local stand-in"}</StatusBadge>
+                <StatusBadge tone={s.live ? "done" : "pending"}>{s.live ? "Configured" : "Local fallback"}</StatusBadge>
               </div>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
                 {DETAIL[s.key].does.map((d) => <li key={d}>{d}</li>)}

@@ -59,7 +59,7 @@ interface Workspace {
   deterministicPatch: FixtureFile[];
   previewPresetId: string | null;
   webRoot: string | null;
-  repo?: { owner: string; repo: string; url: string };
+  repo?: { owner: string; repo: string; url: string; branch?: string };
 }
 
 function presetWorkspace(p: PresetScenario): Workspace {
@@ -187,7 +187,7 @@ export async function runPipeline(
           deterministicPatch: fixed.map((f) => ({ path: `repo/${f.path}`, content: f.content })),
           previewPresetId: null,
           webRoot: null,
-          repo: { owner: snap.owner, repo: snap.repo, url: repoUrl },
+          repo: { owner: snap.owner, repo: snap.repo, url: repoUrl, branch: snap.branch },
         };
         log(`Loaded ${ws.label}`, "slumberops", "live");
       } catch (err) {
@@ -277,8 +277,34 @@ export async function runPipeline(
     }
     modes.deploy = ship.mode;
     emit({ type: "shipped", service: "vercel-deploy", mode: ship.mode, message: ship.detail, data: ship });
-    await transition("SHIPPED", `Preview: ${ship.previewUrl}`, ship.mode, "vercel-deploy");
-    await board.finish(true, `Shipped ${ship.previewUrl} — ${after.checks.length} checks green`);
+    // Machine-readable run summary on the Board so the dashboard can show verification, files and
+    // provider usage for runs it did not stream. Posted before SHIPPED so the last update stays the outcome.
+    const plus = diffs.reduce((n, d) => n + d.additions, 0);
+    const minus = diffs.reduce((n, d) => n + d.deletions, 0);
+    await board.update(
+      "NOTE",
+      [
+        `Run summary: eve=${modes.eve ?? "unknown"}`,
+        `droid=${modes.droid ?? "unknown"}`,
+        `sandbox=${after.runtime === "vercel-sandbox" ? "vercel" : "local"}`,
+        `checks=${after.checks.length}/${after.checks.length}`,
+        `before=${before.checks.filter((c) => !c.pass).length}`,
+        `outcome=${ship.kind}`,
+        `files=${diffs.length}`,
+        `lines=+${plus}/-${minus}`,
+        ...(ws.repo ? [`repo=${ws.repo.owner}/${ws.repo.repo}`, `branch=${ws.repo.branch ?? "unknown"}`] : []),
+      ].join("; "),
+      "summary",
+    );
+    // Say exactly what was produced: a repo URL is never a preview, and only a real Vercel deployment is "deployed".
+    const outcome =
+      ship.kind === "patch-bundle"
+        ? `Patch ready for ${ws.repo!.owner}/${ws.repo!.repo} (${diffs.length} files, not deployed). Repository: ${ship.previewUrl}`
+        : ship.kind === "vercel-deployment"
+          ? `Deployed preview: ${ship.previewUrl}`
+          : `Built-in preview: ${ship.previewUrl}`;
+    await transition("SHIPPED", outcome, ship.mode, "vercel-deploy");
+    await board.finish(true, `${outcome} — ${after.checks.length} checks green`);
 
     emit({
       type: "run.completed",
