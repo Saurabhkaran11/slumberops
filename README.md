@@ -121,6 +121,7 @@ Manual check: open the app on your phone, tap a preset, watch 5 green steps, ope
 
 - **Demo video (2:59, 1080p):** [docs/demo/SlumberOps-demo.mp4](docs/demo/SlumberOps-demo.mp4). A real Full run of *Checkout Total Bugs* with every agent live: eve triage, Vercel Board task, two Factory Droids, Vercel Sandbox before/after checks, fixed and verified in 57.8 s. Then a tour of every dashboard page.
 - **Extended pitch deck (13 slides, speaker notes):** [PowerPoint](docs/pitch/SlumberOps-pitch.pptx) · [PDF](docs/pitch/SlumberOps-pitch.pdf). The 8-slide web deck is at [/pitch](https://slumberops.vercel.app/pitch).
+- **Short cut (2:02, captioned):** [docs/demo/SlumberOps-demo-short.mp4](docs/demo/SlumberOps-demo-short.mp4). A live Full run of *Security Hardening* (4 of 4 checks failing, then 4/4 passing in Vercel Sandbox), the proof and diff, the Overview and the real-world examples. Recorded from production with `scripts/record-demo.mjs`.
 - **Live script, video timestamps and judge Q&A:** [docs/DEMO.md](docs/DEMO.md)
 
 ## Project structure
