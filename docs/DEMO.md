@@ -1,5 +1,32 @@
 # 3-minute demo script and pitch deck
 
+## Recorded demo and deck
+
+- **Video:** [SlumberOps-demo.mp4](demo/SlumberOps-demo.mp4) (2:59, 1920×1080, captions + soft music bed). Filmed on the production deployment on Dec 13, 2026, using a real **Full run** (run `run_mxmjekhr_a5d33016`, 57.8 s).
+- **Pitch deck:** [SlumberOps-pitch.pptx](pitch/SlumberOps-pitch.pptx) · [SlumberOps-pitch.pdf](pitch/SlumberOps-pitch.pdf) (13 slides, speaker notes included)
+
+| Time | What's on screen | Sponsor |
+| --- | --- | --- |
+| 0:00 | Title, problem, six-step pipeline | |
+| 0:27 | Pick **Checkout Total Bugs**, **Full run**, *Run this example* | |
+| 0:45 | eve triages it as P1; **Vercel Board** files and claims the task | Vercel eve, **Vercel Board** |
+| 0:50 | **Vercel Sandbox** reproduces the bugs: 4 of 4 checks fail | Vercel Sandbox |
+| 0:55 | **Two Factory Droids** write the fix in parallel (shown at 10× speed) | **Factory** |
+| 0:59 | Fixed and verified in Vercel Sandbox, 57.8 s end to end | Vercel Sandbox |
+| 1:13 | Proof tab: each check fails before and passes after | |
+| 1:17 | Changes tab: the diff (totals in integer cents) | |
+| 1:26 | Preview of the fixed code | |
+| 1:30 | Activity log: every eve, Board, Droid and Sandbox step, timestamped | Factory, Vercel Board |
+| 1:38 | Patches and reviews: the verified patch, ready to `git apply` | |
+| 1:43 | Overview, Backlog, AI agents | Vercel Board, Deployments API |
+| 2:15 | Activity and logs: every update posted to the Board | **Vercel Board** |
+| 2:26 | Deployments, Real-world examples, Integrations | Vercel |
+| 2:53 | Close | |
+
+Note: in this run the *Publish* step used the labeled local stand-in (built-in preview) because the Vercel Deployments call fell back; every other step ran live.
+
+---
+
 **Setup before you go on stage:** open the production URL on the laptop (projector) **and** on
 your phone. Leave the mode on **Live stream**. Run one preset beforehand so the sandbox is warm.
 Open a terminal tab for `npx vb read backlog`.
