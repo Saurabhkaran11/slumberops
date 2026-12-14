@@ -209,7 +209,7 @@ DROID_DAEMON_URL=ws://127.0.0.1:XXXX
 ```bash
 cd eve-agent
 npm install
-npx eve link --non-interactive --project slumberops-triage   # creates/links a Vercel project
+npx eve link --non-interactive --project eve-agent   # creates/links the eve-agent Vercel project
 npx eve dev            # local: http://127.0.0.1:2000 (model calls go through Vercel AI Gateway)
 npx eve deploy --non-interactive --yes                         # production
 ```
@@ -226,7 +226,7 @@ npx eve deploy --non-interactive --yes                         # production
 - **SlumberOps app env vars:**
 
 ```bash
-EVE_AGENT_URL=https://slumberops-triage.vercel.app   # or http://127.0.0.1:2000 locally
+EVE_AGENT_URL=https://eve-agent-<team-slug>.vercel.app   # or http://127.0.0.1:2000 locally
 # Auth: on Vercel the app sends its OIDC token automatically (eve's vercelOidc() accepts it).
 EVE_AGENT_TOKEN=                 # optional explicit bearer token
 EVE_PROTECTION_BYPASS=           # optional: Deployment Protection bypass secret of the eve project
@@ -259,7 +259,7 @@ serves the broken original).
 
 ```bash
 CRON_SECRET=<random 32+ chars>        # Vercel sends it as "Authorization: Bearer ..."
-AUTOPILOT_REPO_URL=https://github.com/you/your-repo   # optional; default runs all presets as canaries
+AUTOPILOT_REPO_URL=https://github.com/<owner>/<repo>   # optional; default runs all presets as canaries
 AUTOPILOT_TASKS="Nightly backlog sweep"               # optional
 ```
 
