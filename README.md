@@ -2,6 +2,14 @@
 
 **Your backlog runs overnight. You sleep.**
 
+### ▶ Watch the demo (2:59, narrated) · also on YouTube: https://youtu.be/UkiBlB5yn8k
+
+
+
+https://github.com/user-attachments/assets/7b193633-71d5-4195-aef9-db6aedfb4747
+
+
+
 SlumberOps is an autonomous software factory for the neglected backlog: broken links, accessibility
 debt, flaky API calls, repetitive chores. You file an item in plain English (or paste a GitHub repo).
 An **eve** agent triages it, **Vercel Board** queues it as a durable task, a **Factory Droid
