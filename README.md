@@ -14,6 +14,10 @@ autopilot every night.
 
 ---
 
+## Pitch deck
+
+8 slides: problem, solution, Vercel and Factory architecture, proof, real-world bugs, dashboard, try it. Open it at [slumberops.vercel.app/pitch](https://slumberops.vercel.app/pitch) (arrow keys to move) or download the [PDF](docs/SlumberOps-pitch-deck.pdf). Demo script: [docs/DEMO.md](docs/DEMO.md).
+
 ## Screenshots
 
 Dark is the default. Light mode and the optional liquid glass style are under the sun and glass buttons in the header, or **Settings → Appearance**. Add `?theme=light` or `?glass=1` to any URL to preview them.

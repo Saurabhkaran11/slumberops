@@ -19,6 +19,7 @@ Source: https://sleigh-backlog-deck.vercel.app/guide
 | **Sample input** | Tap the **🔐 Security Hardening** example (or any of the six), or paste: `Login page vulnerable to XSS via the name field` |
 | **Steps to try it** | 1. Open the deployment on any device (no sign-in). 2. Leave **Full run** selected and tap **Run this example**. 3. Watch the six steps turn green. 4. In **Proof**, compare the failing "before" checks with the passing "after" checks. 5. Open **Changes** for the diff and **Open preview**. 6. Open **Dashboard → Overview** to see the run, its tests, files changed and service health, all read from Vercel Board and the Vercel API. |
 | **Expected result** | The run finishes in about a minute. Security Hardening: before the patch 4/4 checks fail (open redirect, XSS, path traversal, MD5 hash); after it 4/4 pass in Vercel Sandbox. You get the diff, a preview, and a completed Board task with its full thread. |
+| **Pitch deck** | https://slumberops.vercel.app/pitch (PDF in the repo: `docs/SlumberOps-pitch-deck.pdf`) |
 | **Video** | YouTube, **Public or Unlisted, ≤ 3 min**, in the project links. Must show both Factory and Vercel. |
 | **Challenges** | Best use of Vercel Board; Best use of Factory Primitives. Put each challenge name and its video timestamp in the description. |
 

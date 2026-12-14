@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlumberOps pitch deck</title>
+<meta name="description" content="SlumberOps: hand off a backlog task, get back a tested fix. Built on Vercel and Factory for Sleigh the Backlog." />
+<style>
+  :root {
+    --ink: #0f1526; --panel: #151c31; --raise: #1c2440; --rule: #29334f;
+    --text: #e9edf6; --muted: #a6b0c7; --faint: #8590ab;
+    --accent: #a395ff; --moon: #f4c46a; --pass: #5fd4a5; --fail: #f28b82; --warn: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .deck { height: 100%; overflow: hidden; position: relative; }
+  .slide { position: absolute; inset: 0; display: none; padding: 6vh 7vw 9vh; flex-direction: column; justify-content: center;
+    background: radial-gradient(900px 600px at 8% -10%, rgba(163,149,255,.16), transparent 60%),
+                radial-gradient(700px 500px at 100% 0%, rgba(244,196,106,.08), transparent 60%), var(--ink); }
+  .slide.on { display: flex; }
+  .brand { position: absolute; top: 4vh; left: 7vw; display: flex; gap: .5rem; align-items: center; font-weight: 600; color: var(--text); font-size: 1rem; }
+  .moon { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 var(--moon); transform: rotate(-20deg); }
+  .num { position: absolute; bottom: 4vh; right: 7vw; color: var(--faint); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  h1 { font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height: 1.04; letter-spacing: -.03em; margin: 0; max-width: 18ch; }
+  h1 .soft { color: var(--muted); display: block; }
+  h2 { font-size: clamp(1.8rem, 3.6vw, 3rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 3vh; max-width: 24ch; }
+  p.lead { font-size: clamp(1.05rem, 1.6vw, 1.4rem); color: var(--muted); max-width: 52ch; line-height: 1.5; margin: 3vh 0 0; }
+  .grid { display: grid; gap: 1rem; }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 1.1rem 1.25rem; }
+  .card h3 { margin: 0 0 .35rem; font-size: 1.1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.45; }
+  .tag { display: inline-block; font-size: .78rem; border: 1px solid var(--rule); color: var(--muted); border-radius: 999px; padding: .1rem .55rem; margin-right: .3rem; }
+  .p0 { color: var(--fail); border-color: rgba(242,139,130,.4); } .p1 { color: var(--warn); border-color: rgba(242,193,78,.4); }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+  .step { border-top: 2px solid var(--accent); padding-top: .8rem; }
+  .step b { display: block; font-size: 1.02rem; margin-bottom: .25rem; }
+  .step span { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+  .step i { font-style: normal; color: var(--accent); font-size: .85rem; display: block; margin-bottom: .3rem; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .6rem; margin-top: .5rem; }
+  .node { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; min-width: 10rem; flex: 1; }
+  .node small { display: block; color: var(--faint); font-size: .8rem; margin-bottom: .2rem; }
+  .node.v { border-color: rgba(163,149,255,.45); } .node.f { border-color: rgba(95,212,165,.45); }
+  .arrow { align-self: center; color: var(--faint); }
+  table { border-collapse: collapse; width: 100%; font-size: .98rem; }
+  td, th { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--faint); font-weight: 500; font-size: .85rem; }
+  .fail { color: var(--fail); } .pass { color: var(--pass); }
+  .shot { border: 1px solid var(--rule); border-radius: 12px; max-height: 58vh; max-width: 100%; object-fit: cover; object-position: top; }
+  a { color: var(--accent); }
+  .big { font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .nav { position: fixed; bottom: 3.2vh; left: 7vw; display: flex; gap: .5rem; z-index: 5; }
+  .nav button { background: var(--raise); color: var(--text); border: 1px solid var(--rule); border-radius: 8px; padding: .45rem .8rem; font: inherit; cursor: pointer; }
+  .nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media screen and (max-width: 860px) { .g3, .g2, .steps { grid-template-columns: 1fr; } .slide { padding: 10vh 6vw 12vh; overflow-y: auto; justify-content: flex-start; } }
+  @page { size: 1440px 810px; margin: 0; }
+  @media print {
+    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .nav { display: none; } .deck { height: auto; overflow: visible; }
+    .slide { display: flex !important; position: relative; width: 1440px; height: 810px; page-break-after: always; break-after: page; overflow: hidden; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck" aria-roledescription="slide deck">
+
+  <section class="slide on" aria-label="Title">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h1>Hand off a backlog task.<span class="soft">Get back a tested fix.</span></h1>
+    <p class="lead">An autonomous software factory for the chores that never make a sprint. Built on Vercel and Factory for Sleigh the Backlog.</p>
+    <p class="lead"><a href="https://slumberops.vercel.app">slumberops.vercel.app</a> &nbsp;·&nbsp; <a href="https://github.com/Saurabhkaran11/slumberops">github.com/Saurabhkaran11/slumberops</a></p>
+    <div class="num">1 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Problem">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>Your backlog follows you home.</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Never urgent</h3><p>Broken links, contrast failures, missing retries. Each one is small, so none of them makes the sprint.</p></div>
+      <div class="card"><h3>Always risky</h3><p>The same "small" bugs are open redirects, rounding errors in checkout and duplicate accounts.</p></div>
+      <div class="card"><h3>Paged at 2 AM</h3><p>A billing client with no timeout hangs, and someone gets woken up to redeploy it.</p></div>
+    </div>
+    <p class="lead">We asked: what if the backlog worked the night shift on its own, and every fix came with proof?</p>
+    <div class="num">2 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Solution">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>File it in plain English. Wake up to a verified fix.</h2>
+    <div class="steps">
+      <div class="step"><i>1</i><b>Sort</b><span>eve agent triages it: category, priority, subtasks.</span></div>
+      <div class="step"><i>2</i><b>Track</b><span>Filed on Vercel Board as a claimed task with an audit thread.</span></div>
+      <div class="step"><i>3</i><b>Reproduce</b><span>Run the checks on the original code in Vercel Sandbox. They must fail.</span></div>
+      <div class="step"><i>4</i><b>Fix</b><span>Two Factory Droids in parallel: one patches, one reviews.</span></div>
+      <div class="step"><i>5</i><b>Prove</b><span>Same checks, same sandbox, on the patch. They must pass.</span></div>
+      <div class="step"><i>6</i><b>Publish</b><span>A preview, a diff and a patch. A person decides to merge.</span></div>
+    </div>
+    <p class="lead">The key word is <b>prove</b>: a fix only counts when the bug is reproduced first and the same checks pass after.</p>
+    <div class="num">3 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Architecture">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>What Vercel and Factory each do</h2>
+    <div class="flow">
+      <div class="node"><small>Any device</small>Next.js app on Vercel</div><div class="arrow">→</div>
+      <div class="node v"><small>Vercel</small>eve agent (AI Gateway)</div><div class="arrow">→</div>
+      <div class="node v"><small>Vercel</small>Board: queue + audit</div><div class="arrow">→</div>
+      <div class="node f"><small>Factory</small>2 Droids, parallel</div><div class="arrow">→</div>
+      <div class="node v"><small>Vercel</small>Sandbox microVM</div><div class="arrow">→</div>
+      <div class="node v"><small>Vercel</small>Preview deployment</div>
+    </div>
+    <div class="grid g2" style="margin-top:1.5rem">
+      <div class="card"><h3>Factory</h3><p><b>Diagnose &amp; Patch</b> edits until <code>verify.mjs</code> passes without weakening it. <b>Verify &amp; Test</b> independently reviews, read-only. Both run with <code>droid exec</code> inside a Vercel Sandbox.</p></div>
+      <div class="card"><h3>Vercel</h3><p>Functions, <b>Board</b> (claims, threads, watcher), <b>Sandbox</b> (Firecracker, before/after checks), <b>eve</b> on <b>AI Gateway</b>, <b>Deployments API</b>, and <b>Cron</b> for a nightly autopilot.</p></div>
+    </div>
+    <div class="num">4 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Proof">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>Six real examples. Every check fails before and passes after.</h2>
+    <table>
+      <thead><tr><th>Example</th><th>Priority</th><th>Before the fix</th><th>After, in Vercel Sandbox</th></tr></thead>
+      <tbody>
+        <tr><td>Security Hardening: open redirect, XSS, path traversal, MD5 passwords</td><td><span class="tag p0">P0</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
+        <tr><td>API Error Resilience: retries, timeouts, typed errors</td><td><span class="tag p0">P0</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
+        <tr><td>Checkout Total Bugs: rounding, stacking coupon, shipping cutoff</td><td><span class="tag p1">P1</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
+        <tr><td>Signup Validation: case duplicates, valid emails rejected, weak passwords</td><td><span class="tag p1">P1</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
+        <tr><td>Accessibility &amp; Contrast</td><td><span class="tag p1">P1</span></td><td class="fail">5 of 5 failing</td><td class="pass">5/5 pass</td></tr>
+        <tr><td>Broken Links &amp; SEO</td><td><span class="tag p1">P1</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">A full live run takes about a minute. Paste a public GitHub repo for a real scan, fix and downloadable patch.</p>
+    <div class="num">5 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Real-world">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>These bugs ship in real projects</h2>
+    <div class="grid g3">
+      <div class="card"><span class="tag">Security advisory</span><h3 style="margin-top:.5rem">Express</h3><p>Open redirect in malformed URLs, CVE-2024-29041, fixed in 4.19.2.</p></div>
+      <div class="card"><span class="tag">Merged PR</span><h3 style="margin-top:.5rem">Supabase Auth #110</h3><p>Case-insensitive user emails, after duplicate-account issue #89.</p></div>
+      <div class="card"><span class="tag">Issue</span><h3 style="margin-top:.5rem">WooCommerce #503</h3><p>"Coupon applied twice."</p></div>
+      <div class="card"><span class="tag">Merged PR</span><h3 style="margin-top:.5rem">Vite #22161</h3><p>Avoid path traversal in the deps sourcemap handler.</p></div>
+      <div class="card"><span class="tag">Merged PR</span><h3 style="margin-top:.5rem">Strapi #8440</h3><p>Fix XSS in the WYSIWYG preview.</p></div>
+      <div class="card"><span class="tag">Merged PR</span><h3 style="margin-top:.5rem">Medusa #15303</h3><p>Fix rounding issue on refund creation.</p></div>
+    </div>
+    <p class="lead">18 verified issues, PRs and advisories are linked in the app at <a href="https://slumberops.vercel.app/examples">/examples</a>.</p>
+    <div class="num">6 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Dashboard">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h2>Everything is on the record</h2>
+    <div class="grid g2" style="align-items:center">
+      <img class="shot" src="overview.png" alt="SlumberOps Overview dashboard: service health, summary metrics, recent runs with test results, and Vercel preview deployments" />
+      <div>
+        <p class="lead" style="margin-top:0">The dashboard reads straight from Vercel Board and the Vercel API: no sample data.</p>
+        <p class="lead">Service health says <b>connected</b>, <b>degraded</b> or <b>local fallback</b> from what runs actually used. A repository link is never called a preview.</p>
+        <p class="lead">Not built yet, and labelled as such: opening pull requests and approvals.</p>
+      </div>
+    </div>
+    <div class="num">7 / 8</div>
+  </section>
+
+  <section class="slide" aria-label="Try it">
+    <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <h1>Ship while you sleep.<span class="soft">Actually sleep.</span></h1>
+    <p class="lead big" style="color:var(--text)"><a href="https://slumberops.vercel.app">slumberops.vercel.app</a></p>
+    <p class="lead">No sign-in. Tap <b>Security Hardening</b>, watch the checks go from red to green, open the diff and the preview. Nightly autopilot runs on Vercel Cron and an eve schedule.</p>
+    <p class="lead muted">Code: github.com/Saurabhkaran11/slumberops</p>
+    <div class="num">8 / 8</div>
+  </section>
+</main>
+<nav class="nav" aria-label="Slide controls">
+  <button type="button" id="prev" aria-label="Previous slide">←</button>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+  document.getElementById("prev").onclick = () => show(i - 1);
+  document.getElementById("next").onclick = () => show(i + 1);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  });
+  show(i);
+</script>
+</body>
+</html>
