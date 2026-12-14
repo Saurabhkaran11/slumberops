@@ -257,7 +257,7 @@ function StepDetail({ step, view }: { step: StepView; view: RunView }) {
           </dl>
           {t.items.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-4">
-              {t.items.slice(0, 6).map((i) => (
+              {t.items.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>

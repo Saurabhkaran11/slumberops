@@ -63,7 +63,7 @@ export function RunProvider({ children }: { children: React.ReactNode }) {
 
   const finishRun = useCallback((run: SessionRun) => {
     setHistory((prev) => {
-      const next = [run, ...prev.filter((r) => r.runId !== run.runId)].slice(0, 15);
+      const next = [run, ...prev.filter((r) => r.runId !== run.runId)];
       try {
         sessionStorage.setItem(HISTORY_KEY, JSON.stringify(next));
       } catch {

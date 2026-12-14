@@ -14,7 +14,7 @@ import { type BoardList, ErrorNote, Tooltip, useJson } from "./_components/ui";
 export default function Landing() {
   const router = useRouter();
   const { health, healthError, presets, fastForward, setFastForward, running, start } = useRuns();
-  const board = useJson<BoardList>("/api/backlog?limit=8", 30000);
+  const board = useJson<BoardList>("/api/backlog", 30000);
   const [tab, setTab] = useState<"examples" | "custom">("examples");
   const [startError, setStartError] = useState<string | null>(null);
 

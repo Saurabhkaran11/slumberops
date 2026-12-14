@@ -15,7 +15,7 @@ const DETAIL: Record<string, { purpose: string; does: string[] }> = {
 
 export default function AgentsPage() {
   const { health } = useRuns();
-  const board = useJson<BoardList>("/api/backlog?limit=50", 30000);
+  const board = useJson<BoardList>("/api/backlog", 30000);
   const tasks = board.data?.tasks ?? [];
   const lastActivity = tasks.reduce<string | null>((m, t) => (t.updatedAt && (!m || t.updatedAt > m) ? t.updatedAt : m), null);
 

@@ -11,7 +11,7 @@ type Sort = "updated" | "created" | "priority";
 const FILTER_STATES: Record<Filter, string[] | null> = { all: null, queued: ["open"], running: ["claimed"], completed: ["completed"], failed: ["failed", "canceled"] };
 
 export default function BacklogPage() {
-  const { data, error, loading, reload } = useJson<BoardList>("/api/backlog?limit=50", 15000);
+  const { data, error, loading, reload } = useJson<BoardList>("/api/backlog", 15000);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("updated");

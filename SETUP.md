@@ -187,7 +187,7 @@ BOARD_CHANNEL=backlog      # optional, default "backlog"
 
 ```bash
 FACTORY_API_KEY=fk-...          # https://app.factory.ai → Settings → API Keys
-DROID_TIMEOUT_MS=90000          # optional; if a run takes longer, the reviewed patch is used
+# DROID_TIMEOUT_MS=90000        # optional; unset = no timeout. If set and exceeded, the reviewed patch is used
 # optional: a real Factory Workstream on a running Droid daemon
 DROID_DAEMON_URL=ws://127.0.0.1:XXXX
 ```
@@ -200,7 +200,7 @@ DROID_DAEMON_URL=ws://127.0.0.1:XXXX
 - **Hosting:** the `droid` binary is about 390 MB, too big for a Vercel Function. So **on Vercel, both
   Droids run inside a Vercel Sandbox VM**: `@factory/cli` is installed from npm, then two `droid exec`
   calls run in parallel (engine `factory-sandbox`, about 35–50 s). Locally, the SDK runs Droid in-process.
-  Knobs: `DROID_SANDBOX_TIMEOUT_MS` (default 200000), `DROID_IN_SANDBOX=0|1`, `DROID_CLI_VERSION`.
+  Knobs: `DROID_SANDBOX_TIMEOUT_MS` (default: no timeout), `DROID_IN_SANDBOX=0|1`, `DROID_CLI_VERSION`.
   A Droid patch that fails sandbox verification is retried once with the reviewed patch (bounded retry).
 - For the stage demo, run the laptop as the host with `FACTORY_API_KEY` set, so Droid runs live.
 
@@ -230,7 +230,7 @@ EVE_AGENT_URL=https://slumberops-triage.vercel.app   # or http://127.0.0.1:2000 
 # Auth: on Vercel the app sends its OIDC token automatically (eve's vercelOidc() accepts it).
 EVE_AGENT_TOKEN=                 # optional explicit bearer token
 EVE_PROTECTION_BYPASS=           # optional: Deployment Protection bypass secret of the eve project
-EVE_TIMEOUT_MS=15000
+# EVE_TIMEOUT_MS=15000          # optional; unset = no timeout
 ```
 
 - To call eve from the app across projects, add the app's project under the eve project's
@@ -309,3 +309,8 @@ Public repos work without a token. To keep runs bounded, at most 40 files are fe
 - [ ] Set `CRON_SECRET` in Vercel, then `vercel deploy --prod`
 - [ ] Open the production URL on your phone, tap a preset, and confirm it reaches SHIPPED
 - [ ] Backup plan: switch on **Fast-forward**. It runs fully locally and finishes in under 5 s.
+
+
+## Limits
+
+No step has a timeout by default: every `*_TIMEOUT_MS` variable is optional, and 0 or unset means none. A run is bounded only by the function maximum (800 s on Pro, `maxDuration`). Lists in the dashboard load every task, run and deployment (Board pages of 500, Vercel API pages of 100). Requests have no size caps, and repo scans include every scannable file (`REPO_MAX_FILES` optionally caps it).

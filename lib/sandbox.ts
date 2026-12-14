@@ -54,7 +54,7 @@ class LocalVerifier implements Verifier {
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, f.content, "utf8");
     }
-    const timeoutMs = envInt("VERIFY_TIMEOUT_MS", 15000);
+    const timeoutMs = envInt("VERIFY_TIMEOUT_MS", 0);
     const { code, stdout } = await new Promise<{ code: number; stdout: string }>((resolve) => {
       const child = spawn(process.execPath, ["verify.mjs"], {
         cwd: dir,
@@ -64,7 +64,7 @@ class LocalVerifier implements Verifier {
       let out = "";
       child.stdout.on("data", (d: Buffer) => (out += d.toString()));
       child.stderr.on("data", (d: Buffer) => (out += d.toString()));
-      const killer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+      const killer = timeoutMs > 0 ? setTimeout(() => child.kill("SIGKILL"), timeoutMs) : undefined;
       child.on("close", (c) => {
         clearTimeout(killer);
         resolve({ code: c ?? 137, stdout: out });
@@ -95,10 +95,10 @@ class VercelSandboxVerifier implements Verifier {
     const root = `/tmp/slumberops/${phase}`;
     const all = [...files, { path: "verify.mjs", content: verifyScript }];
     const dirs = [...new Set(all.map((f) => dirname(`${root}/${f.path}`)))];
-    const stepMs = envInt("VERIFY_TIMEOUT_MS", 15000);
-    await this.sandbox.runCommand("mkdir", ["-p", ...dirs], { timeoutMs: stepMs });
+    const stepMs = envInt("VERIFY_TIMEOUT_MS", 0);
+    await this.sandbox.runCommand("mkdir", ["-p", ...dirs], stepMs > 0 ? { timeoutMs: stepMs } : {});
     await this.sandbox.writeFiles(all.map((f) => ({ path: `${root}/${f.path}`, content: f.content })));
-    const result = await this.sandbox.runCommand({ cmd: "node", args: ["verify.mjs"], cwd: root, timeoutMs: stepMs } as Parameters<Sandbox["runCommand"]>[0] & { timeoutMs: number });
+    const result = await this.sandbox.runCommand({ cmd: "node", args: ["verify.mjs"], cwd: root, ...(stepMs > 0 ? { timeoutMs: stepMs } : {}) } as Parameters<Sandbox["runCommand"]>[0] & { timeoutMs: number });
     const stdout = (await result.stdout()) + (await result.stderr());
     const parsed = parseResult(stdout);
     return { phase, ...parsed, exitCode: result.exitCode ?? 1, durationMs: Date.now() - started, runtime: this.runtime, stdoutTail: tail(stdout) };
@@ -116,7 +116,7 @@ export async function openVerifier(allowRemote: boolean, runId: string): Promise
     return { verifier: new LocalVerifier("Vercel Sandbox credentials not found: local isolated process"), mode: "fallback" };
   }
   try {
-    const sandbox = await withTimeout("sandbox create", envInt("SANDBOX_CREATE_TIMEOUT_MS", 20000), async (signal) => {
+    const sandbox = await withTimeout("sandbox create", envInt("SANDBOX_CREATE_TIMEOUT_MS", 0), async (signal) => {
       const { Sandbox } = await import("@vercel/sandbox");
       const tokenTrio =
         process.env.VERCEL_TOKEN && process.env.VERCEL_TEAM_ID && process.env.VERCEL_PROJECT_ID
@@ -124,7 +124,8 @@ export async function openVerifier(allowRemote: boolean, runId: string): Promise
           : {};
       return Sandbox.create({
         ...tokenTrio,
-        timeout: 3 * 60 * 1000,
+        // VM lifetime matches the longest a run can take (the function max duration).
+        timeout: 800 * 1000,
         persistent: false,
         networkPolicy: "deny-all",
         tags: { app: "slumberops", run: runId.slice(0, 60) },

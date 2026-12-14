@@ -7,7 +7,7 @@ import type { PipelineEvent } from "@/lib/types";
  * Sweeps AUTOPILOT_REPO_URL (+ AUTOPILOT_TASKS) if configured, otherwise runs every preset
  * as a canary that proves the factory still works end to end. Results land on the Board.
  */
-export const maxDuration = 300;
+export const maxDuration = 800; // Pro maximum; run steps have no timeouts of their own
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;

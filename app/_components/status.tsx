@@ -55,7 +55,7 @@ export function ServiceStatus({ health }: { health: IntegrationStatus | null }) 
   );
 }
 
-export function RecentRuns({ feed, limit = 6 }: { feed: BoardList | null; limit?: number }) {
+export function RecentRuns({ feed, limit }: { feed: BoardList | null; limit?: number }) {
   return (
     <section aria-labelledby="recent-heading" className="rounded-xl border border-rule bg-panel">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-3.5">
@@ -75,8 +75,8 @@ export function RecentRuns({ feed, limit = 6 }: { feed: BoardList | null; limit?
       ) : feed.tasks.length === 0 ? (
         <p className="px-5 py-6 text-sm text-faint">{feed.error ? `The board could not be read: ${feed.error}` : "No runs yet. Start one above and it will be listed here."}</p>
       ) : (
-        <ul>
-          {feed.tasks.slice(0, limit).map((t) => {
+        <ul className="max-h-[32rem] overflow-y-auto">
+          {(limit ? feed.tasks.slice(0, limit) : feed.tasks).map((t) => {
             const s = taskTone(t.state);
             return (
               <li key={t.id} className="border-b border-rule/70 last:border-b-0">

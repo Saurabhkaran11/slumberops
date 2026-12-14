@@ -30,8 +30,7 @@ export function splitItems(text: string): string[] {
   return text
     .split(/\n|;|(?:^|\s)[-*•]\s+/)
     .map((s) => s.replace(/^\s*\d+[.)]\s*/, "").trim())
-    .filter((s) => s.length > 2)
-    .slice(0, 12);
+    .filter((s) => s.length > 2);
 }
 
 export function triage(input: { text: string; repoUrl?: string }): TriageResult {

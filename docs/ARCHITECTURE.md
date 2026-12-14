@@ -60,13 +60,13 @@
 
 | Step | Budget (timeout) | On timeout / error | Typical (fallback) | Typical (live) |
 | --- | --- | --- | --- | --- |
-| eve triage | 15 s `EVE_TIMEOUT_MS` | in-process rules | <5 ms | 3–8 s |
-| Board call (each) | 6 s `BOARD_TIMEOUT_MS` | switch to in-process board | <10 ms | 100–400 ms |
-| Sandbox boot (parallel) | 20 s `SANDBOX_CREATE_TIMEOUT_MS` | local isolated process | 0 | 2–6 s |
-| Verify (each pass) | 15 s `VERIFY_TIMEOUT_MS` (SIGKILL) | FAILED, with output | 0.1–2.6 s | 0.5–3 s |
-| Droid workstream | 90 s `DROID_TIMEOUT_MS` | reviewed patch | <1 ms | 30–90 s |
-| Deploy | 20 s `DEPLOY_TIMEOUT_MS` | built-in preview route | <5 ms | 2–5 s |
-| GitHub fetch | 12 s `GITHUB_TIMEOUT_MS` | sample codebase | — | 1–3 s |
+| eve triage | none by default (`EVE_TIMEOUT_MS`) | in-process rules | <5 ms | 3–8 s |
+| Board call (each) | none by default (`BOARD_TIMEOUT_MS`) | switch to in-process board | <10 ms | 100–400 ms |
+| Sandbox boot (parallel) | none by default (`SANDBOX_CREATE_TIMEOUT_MS`) | local isolated process | 0 | 2–6 s |
+| Verify (each pass) | none by default (`VERIFY_TIMEOUT_MS`, SIGKILL when set) | FAILED, with output | 0.1–2.6 s | 0.5–3 s |
+| Droid workstream | none by default (`DROID_TIMEOUT_MS`) | reviewed patch | <1 ms | 30–90 s |
+| Deploy | none by default (`DEPLOY_TIMEOUT_MS`) | built-in preview route | <5 ms | 2–5 s |
+| GitHub fetch | none by default (`GITHUB_TIMEOUT_MS`) | sample codebase | — | 1–3 s |
 | **Whole run** | function `maxDuration` 300 s | — | **0.3–4 s** (Fast) · **~8–12 s** (Live, paced) | **20–45 s** without Droid |
 
 These guarantees hold for every run:

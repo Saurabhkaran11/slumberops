@@ -96,8 +96,8 @@ async function runSandboxDroids(
     return {
       files: files.map((f, i) => ({ path: f.path, content: contents[i] ?? f.content })),
       notes: [
-        { droid: "diagnose-patch", text: (patchOut || "patch applied").slice(0, 1500) },
-        { droid: "verify-test", text: review.exitCode === 0 ? (reviewOut || "review complete").slice(0, 1500) : `review incomplete (exit ${review.exitCode})` },
+        { droid: "diagnose-patch", text: (patchOut || "patch applied") },
+        { droid: "verify-test", text: review.exitCode === 0 ? (reviewOut || "review complete") : `review incomplete (exit ${review.exitCode})` },
       ],
     };
   } finally {
@@ -151,8 +151,8 @@ async function runSdkDroids(
     return {
       files: await readBack(patchDir, files),
       notes: [
-        { droid: "diagnose-patch", text: patch.text.trim().slice(0, 1500) },
-        { droid: "verify-test", text: review.success ? review.text.trim().slice(0, 1500) : `review incomplete: ${review.error?.message ?? review.subtype}` },
+        { droid: "diagnose-patch", text: patch.text.trim() },
+        { droid: "verify-test", text: review.success ? review.text.trim() : `review incomplete: ${review.error?.message ?? review.subtype}` },
       ],
     };
   } finally {
@@ -182,7 +182,7 @@ async function runDaemonWorkstream(
       if (msg.type === DroidMessageType.Assistant) text += msg.text;
       else if (msg.type === DroidMessageType.Result && !msg.success) throw new Error(msg.error?.message ?? `workstream ended: ${msg.subtype}`);
     }
-    return { files: await readBack(dir, files), notes: [{ droid: "diagnose-patch", text: text.trim().slice(0, 2000) }] };
+    return { files: await readBack(dir, files), notes: [{ droid: "diagnose-patch", text: text.trim() }] };
   } finally {
     droid.disconnect();
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
@@ -222,7 +222,7 @@ export async function runWorkstream(args: {
   if (!args.allowRemote) return deterministic("fast-forward: deterministic Droid patch");
 
   try {
-    const timeoutMs = engine === "factory-sandbox" ? envInt("DROID_SANDBOX_TIMEOUT_MS", 200000) : envInt("DROID_TIMEOUT_MS", 90000);
+    const timeoutMs = engine === "factory-sandbox" ? envInt("DROID_SANDBOX_TIMEOUT_MS", 0) : envInt("DROID_TIMEOUT_MS", 0);
     const outcome = await withTimeout("factory droid workstream", timeoutMs, (signal) =>
       engine === "workstream-daemon"
         ? runDaemonWorkstream(args.files, args.verifyScript, args.subtasks, args.title, signal)

@@ -1,5 +1,5 @@
 import { BOARD_CHANNEL, boardMode, getBoard } from "./board";
-import { withTimeout } from "./util";
+import { envInt, withTimeout } from "./util";
 
 /** Read-side views of the Board used by the dashboard. Shapes only; no writes. */
 export type TaskRow = {
@@ -31,25 +31,40 @@ type Msg = {
 const iso = (d?: string | Date) => (d ? new Date(d).toISOString() : null);
 export const plainText = (t: string) => t.replace(/\*\*/g, "").replace(/`/g, "").trim();
 
-export async function listTasks(limit = 50): Promise<{ mode: string; channel: string; tasks: TaskRow[] }> {
-  const page = await withTimeout("board tasks.list", 8000, () =>
-    getBoard().tasks.list({ channel: BOARD_CHANNEL, state: "all", latest: true, limit }),
-  );
-  const tasks = page.tasks
+/** Every task on the board, newest first. With `limit`, only the latest that many. */
+export async function listTasks(limit?: number): Promise<{ mode: string; channel: string; tasks: TaskRow[] }> {
+  type Page = Awaited<ReturnType<ReturnType<typeof getBoard>["tasks"]["list"]>>;
+  const read = (q: Parameters<ReturnType<typeof getBoard>["tasks"]["list"]>[0]) =>
+    withTimeout("board tasks.list", envInt("BOARD_TIMEOUT_MS", 0), () => getBoard().tasks.list(q));
+  let raw: Page["tasks"] = [];
+  if (limit) {
+    raw = (await read({ channel: BOARD_CHANNEL, state: "all", latest: true, limit })).tasks;
+  } else {
+    // Oldest first, 500 per page (the board's maximum), until a short page.
+    let after: string | undefined;
+    for (;;) {
+      const page = await read({ channel: BOARD_CHANNEL, state: "all", limit: 500, ...(after ? { after } : {}) });
+      raw = raw.concat(page.tasks);
+      const next = (page as { cursor?: string }).cursor;
+      if (page.tasks.length < 500 || !next || next === after) break;
+      after = next;
+    }
+  }
+  const tasks = raw
     .map((t) => {
       const m = t.message as unknown as Msg;
       const last = t.last as unknown as Msg | null;
       const labels = m.labels ?? {};
       return {
         id: m.id,
-        title: plainText((m.text ?? "").split("\n")[0]).replace(/\s+P[0-3]$/, "").slice(0, 140),
+        title: plainText((m.text ?? "").split("\n")[0]).replace(/\s+P[0-3]$/, ""),
         runId: labels.run ?? null,
         priority: labels.priority ?? null,
         category: labels.category ?? null,
         source: labels.source ?? null,
         state: m.task?.state ?? "open",
         replies: t.replies,
-        last: plainText(last?.text ?? "").slice(0, 200),
+        last: plainText(last?.text ?? ""),
         createdAt: iso(m.createdAt),
         updatedAt: iso(last?.createdAt ?? m.createdAt),
       };
@@ -59,7 +74,7 @@ export async function listTasks(limit = 50): Promise<{ mode: string; channel: st
 }
 
 export async function readThread(id: string): Promise<{ root: ThreadEntry & { labels: Record<string, string>; state: string }; replies: ThreadEntry[] }> {
-  const view = await withTimeout("board thread", 8000, () => getBoard().thread(id, { limit: 100 }));
+  const view = await withTimeout("board thread", envInt("BOARD_TIMEOUT_MS", 0), () => getBoard().thread(id, { limit: 500 }));
   const toEntry = (m: Msg): ThreadEntry => ({
     id: m.id,
     text: plainText(m.text ?? ""),
@@ -145,7 +160,7 @@ function summarize(row: TaskRow, replies: ThreadEntry[]): RunSummary {
   };
 }
 
-export async function listRunSummaries(limit = 12): Promise<{ mode: string; runs: RunSummary[] }> {
+export async function listRunSummaries(limit?: number): Promise<{ mode: string; runs: RunSummary[] }> {
   const { mode, tasks } = await listTasks(limit);
   const runs = await Promise.all(
     tasks.map(async (t) => {

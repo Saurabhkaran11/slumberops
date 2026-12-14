@@ -2,7 +2,7 @@ import type { FixtureFile } from "./types";
 import { envInt, withTimeout } from "./util";
 
 /**
- * Custom repo mode: pull a bounded slice of a public GitHub repo, then scan & auto-fix it
+ * Custom repo mode: pull the scannable files of a public GitHub repo, then scan & auto-fix it
  * with `scanAndFix`. The exact same function is serialized into the sandbox verify script,
  * so the server's patch and the sandbox's verification agree by construction.
  */
@@ -31,7 +31,7 @@ export async function fetchRepo(url: string): Promise<RepoSnapshot> {
   const headers: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": "slumberops" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-  return withTimeout("github fetch", envInt("GITHUB_TIMEOUT_MS", 12000), async (signal) => {
+  return withTimeout("github fetch", envInt("GITHUB_TIMEOUT_MS", 0), async (signal) => {
     const meta = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers, signal });
     if (meta.status === 404) throw new Error(`${owner}/${repo} not found or not public`);
     if (!meta.ok) throw new Error(`GitHub API HTTP ${meta.status}${meta.status === 403 ? " (rate limited: set GITHUB_TOKEN)" : ""}`);
@@ -42,9 +42,9 @@ export async function fetchRepo(url: string): Promise<RepoSnapshot> {
     const tree = (await treeRes.json()) as { tree: Array<{ path: string; type: string; size?: number }> };
     const allPaths = tree.tree.filter((t) => t.type === "blob").map((t) => t.path);
     const picked = tree.tree
-      .filter((t) => t.type === "blob" && SCANNABLE.test(t.path) && !SKIP.test(t.path) && (t.size ?? 0) < 60_000)
+      .filter((t) => t.type === "blob" && SCANNABLE.test(t.path) && !SKIP.test(t.path))
       .sort((a, b) => RANK(a.path) - RANK(b.path) || a.path.length - b.path.length)
-      .slice(0, envInt("REPO_MAX_FILES", 40));
+      .slice(0, envInt("REPO_MAX_FILES", 0) || undefined);
 
     const files: FixtureFile[] = [];
     const queue = [...picked];
@@ -136,7 +136,7 @@ const scanAndFix = ${scanAndFix.toString()};
 const root = "repo";
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(root).map((p) => ({ path: relative(root, p), content: readFileSync(p, "utf8") }));
-const allPaths = ${JSON.stringify(allPaths.slice(0, 5000))};
+const allPaths = ${JSON.stringify(allPaths)};
 const { findings } = scanAndFix(files, allPaths);
 const sum = (rule) => findings.filter((f) => f.rule === rule).reduce((n, f) => n + f.count, 0);
 const checks = [

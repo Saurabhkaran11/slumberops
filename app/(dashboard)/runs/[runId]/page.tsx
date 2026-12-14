@@ -37,7 +37,7 @@ export default function RunPage() {
         if (!cancelled && body.events?.length) return setServerEvents(body.events);
         let taskId = taskParam;
         if (!taskId) {
-          const list = (await (await fetch("/api/backlog?limit=50", { cache: "no-store" })).json()) as BoardList;
+          const list = (await (await fetch("/api/backlog", { cache: "no-store" })).json()) as BoardList;
           taskId = list.tasks.find((t) => t.runId === runId)?.id ?? null;
         }
         if (!taskId) throw new Error("No run or board task with this ID was found.");

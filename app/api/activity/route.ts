@@ -6,8 +6,8 @@ import { errorMessage } from "@/lib/util";
 export async function GET() {
   await connection();
   try {
-    const { tasks, mode } = await listTasks(10);
-    const threads = await Promise.allSettled(tasks.slice(0, 10).map((t) => readThread(t.id).then((th) => ({ t, th }))));
+    const { tasks, mode } = await listTasks();
+    const threads = await Promise.allSettled(tasks.map((t) => readThread(t.id).then((th) => ({ t, th }))));
     const events = threads
       .flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
       .flatMap(({ t, th }) => [

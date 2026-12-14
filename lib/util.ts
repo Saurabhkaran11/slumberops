@@ -12,6 +12,8 @@ export async function withTimeout<T>(
   work: (signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
   const controller = new AbortController();
+  // 0, negative or non-finite = no timeout: the work runs until it finishes (or the function's max duration).
+  if (!Number.isFinite(ms) || ms <= 0) return work(controller.signal);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {

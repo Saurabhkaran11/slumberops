@@ -62,7 +62,7 @@ export class BoardRun {
   private mode: BoardMode;
   private claim: ClaimedTask | undefined;
   private replyTarget: string | undefined;
-  readonly timeoutMs = envInt("BOARD_TIMEOUT_MS", 6000);
+  readonly timeoutMs = envInt("BOARD_TIMEOUT_MS", 0);
 
   constructor(
     private readonly runId: string,

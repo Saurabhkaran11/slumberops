@@ -35,7 +35,7 @@ export async function shipPreview(args: {
     .map((f) => ({ file: f.path.slice(prefix.length), data: f.content }));
 
   try {
-    return await withTimeout("vercel deploy", envInt("DEPLOY_TIMEOUT_MS", 20000), async (signal) => {
+    return await withTimeout("vercel deploy", envInt("DEPLOY_TIMEOUT_MS", 0), async (signal) => {
       const qs = process.env.VERCEL_TEAM_ID ? `?teamId=${encodeURIComponent(process.env.VERCEL_TEAM_ID)}` : "";
       const res = await fetch(`https://api.vercel.com/v13/deployments${qs}`, {
         method: "POST",

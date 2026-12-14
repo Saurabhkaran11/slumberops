@@ -31,7 +31,7 @@ const RANGE_MS: Record<Range, number> = { "24h": 86_400_000, "7d": 7 * 86_400_00
 
 export default function OverviewPage() {
   const { health, healthError, active, running } = useRuns();
-  const runs = useJson<RunList>("/api/runs?limit=20", 20000);
+  const runs = useJson<RunList>("/api/runs", 20000);
   const deps = useJson<DeploymentList>("/api/deployments", 30000);
   const [range, setRange] = useState<Range>("7d");
   const [now, setNow] = useState(() => Date.now());
@@ -79,7 +79,7 @@ export default function OverviewPage() {
             Summary
           </h2>
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-faint sm:inline">Latest 20 runs on the board</span>
+            <span className="hidden text-xs text-faint sm:inline">Every run on the board</span>
             <SegmentedFilter
               label="Time range"
               value={range}
@@ -104,7 +104,7 @@ export default function OverviewPage() {
             label="Preview deployments"
             value={deps.data?.configured ? depScoped.filter((d) => d.state === "READY").length : deps.data ? "Off" : "—"}
             loading={deps.loading && !deps.data}
-            definition={deps.data?.configured ? "Vercel preview deployments in the Ready state, from the Vercel API (latest 20)." : "Real deployments are off until VERCEL_TOKEN is set."}
+            definition={deps.data?.configured ? "Vercel preview deployments in the Ready state, from the Vercel API." : "Real deployments are off until VERCEL_TOKEN is set."}
           />
         </div>
       </section>
@@ -135,7 +135,7 @@ export default function OverviewPage() {
             </div>
           ) : (
             <ul className="space-y-3">
-              {all.slice(0, 8).map((r) => (
+              {all.map((r) => (
                 <RunCard key={r.id} run={r} />
               ))}
             </ul>
@@ -168,7 +168,7 @@ export default function OverviewPage() {
           ) : (
             <>
               <ul className="space-y-3">
-                {deps.data.deployments.slice(0, 4).map((d) => (
+                {deps.data.deployments.map((d) => (
                   <DeploymentCard key={d.id} d={d} project={deps.data!.project} />
                 ))}
               </ul>

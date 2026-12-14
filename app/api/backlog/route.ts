@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/util";
 /** Read-only view of the Board's backlog queue (latest tasks + their state) for the UI. */
 export async function GET(req: Request) {
   await connection();
-  const limit = Math.min(50, Math.max(1, Number(new URL(req.url).searchParams.get("limit")) || 50));
+  const limit = Math.max(0, Number(new URL(req.url).searchParams.get("limit")) || 0) || undefined; // no limit param = every task
   try {
     return Response.json(await listTasks(limit), { headers: { "cache-control": "no-store" } });
   } catch (err) {

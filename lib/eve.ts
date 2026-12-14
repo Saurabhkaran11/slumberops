@@ -98,7 +98,7 @@ export async function triageWithEve(input: { text: string; repoUrl?: string }, a
     return { result: local, mode: "fallback", detail: base ? "fast-forward: in-process eve rules" : "EVE_AGENT_URL not set: in-process eve rules" };
   }
   try {
-    return await withTimeout("eve triage", envInt("EVE_TIMEOUT_MS", 15000), async (signal) => {
+    return await withTimeout("eve triage", envInt("EVE_TIMEOUT_MS", 0), async (signal) => {
       const message = [
         "Triage this backlog with your triage_backlog tool, then answer with ONLY the tool's JSON.",
         input.repoUrl ? `Repository: ${input.repoUrl}` : "",

@@ -2,7 +2,7 @@ import { runPipeline, runStore } from "@/lib/pipeline";
 import type { PipelineEvent, SleighRequest } from "@/lib/types";
 
 // Long enough for live Droid + Sandbox runs; demo runs finish in well under a minute.
-export const maxDuration = 300;
+export const maxDuration = 800; // Pro maximum; run steps have no timeouts of their own
 
 function originOf(request: Request): string {
   const url = new URL(request.url);
@@ -20,9 +20,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Body must be JSON: { presetId } or { repoUrl?, tasks? }" }, { status: 400 });
   }
   const clean: SleighRequest = {
-    presetId: typeof body.presetId === "string" ? body.presetId.slice(0, 64) : undefined,
-    repoUrl: typeof body.repoUrl === "string" ? body.repoUrl.slice(0, 300) : undefined,
-    tasks: typeof body.tasks === "string" ? body.tasks.slice(0, 4000) : undefined,
+    presetId: typeof body.presetId === "string" ? body.presetId : undefined,
+    repoUrl: typeof body.repoUrl === "string" ? body.repoUrl : undefined,
+    tasks: typeof body.tasks === "string" ? body.tasks : undefined,
     fastForward: body.fastForward === true,
   };
   if (!clean.presetId && !clean.repoUrl?.trim() && !clean.tasks?.trim()) {
