@@ -117,7 +117,9 @@ Manual check: open the app on your phone, tap a preset, watch 5 green steps, ope
 
 ## Demo
 
-[![Watch the 3-minute SlumberOps demo](docs/demo/poster.jpg)](docs/demo/SlumberOps-demo.mp4)
+[![Watch the 3-minute SlumberOps demo](docs/demo/poster.jpg)](https://slumberops.vercel.app/demo)
+
+▶ **Play the demo in your browser: https://slumberops.vercel.app/demo** (GitHub only offers repo videos as a download).
 
 - **Demo video (2:59, 1080p):** [docs/demo/SlumberOps-demo.mp4](docs/demo/SlumberOps-demo.mp4). A real Full run of *Checkout Total Bugs* with every agent live: eve triage, Vercel Board task, two Factory Droids, Vercel Sandbox before/after checks, fixed and verified in 57.8 s. Then a tour of every dashboard page.
 - **Extended pitch deck (13 slides, speaker notes):** [PowerPoint](docs/pitch/SlumberOps-pitch.pptx) · [PDF](docs/pitch/SlumberOps-pitch.pdf). The 8-slide web deck is at [/pitch](https://slumberops.vercel.app/pitch).

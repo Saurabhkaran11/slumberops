@@ -56,11 +56,83 @@
   .nav button { background: var(--raise); color: var(--text); border: 1px solid var(--rule); border-radius: 8px; padding: .45rem .8rem; font: inherit; cursor: pointer; }
   .nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media screen and (max-width: 860px) { .g3, .g2, .steps { grid-template-columns: 1fr; } .slide { padding: 10vh 6vw 12vh; overflow-y: auto; justify-content: flex-start; } }
+
+  /* ── 3D ─────────────────────────────────────────── */
+  .deck { perspective: 1800px; }
+  .slide { transform-style: preserve-3d; }
+  .slide.on { animation: enter .7s cubic-bezier(.2,.7,.2,1) both; }
+  .slide.on.back { animation-name: enterBack; }
+  @keyframes enter { from { opacity: 0; transform: rotateY(-14deg) translateZ(-260px) translateX(6%); } to { opacity: 1; transform: none; } }
+  @keyframes enterBack { from { opacity: 0; transform: rotateY(14deg) translateZ(-260px) translateX(-6%); } to { opacity: 1; transform: none; } }
+  .tilt { transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .25s; will-change: transform; }
+  .tilt:hover { box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(163,149,255,.35); }
+  .hero { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 4vw; align-items: center; }
+  .scene { perspective: 1100px; height: 340px; display: grid; place-items: center; }
+  .cube { position: relative; width: 210px; height: 210px; transform-style: preserve-3d; animation: spin 18s linear infinite; }
+  .cube .face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3rem;
+    border: 1px solid rgba(163,149,255,.6); border-radius: 18px; background: linear-gradient(145deg, rgba(40,48,86,.92), rgba(21,28,49,.92));
+    box-shadow: inset 0 0 40px rgba(163,149,255,.18); font-weight: 650; font-size: 1.35rem; backface-visibility: visible; }
+  .cube .face small { color: var(--accent); font-weight: 500; font-size: .8rem; }
+  .cube .face span { color: var(--faint); font-weight: 400; font-size: .78rem; }
+  .f1 { transform: translateZ(105px); } .f2 { transform: rotateY(90deg) translateZ(105px); } .f3 { transform: rotateY(180deg) translateZ(105px); }
+  .f4 { transform: rotateY(-90deg) translateZ(105px); } .f5 { transform: rotateX(90deg) translateZ(105px); } .f6 { transform: rotateX(-90deg) translateZ(105px); }
+  .f6 { border-color: rgba(95,212,165,.7); }
+  @keyframes spin { from { transform: rotateX(-22deg) rotateY(0); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+  .shadow3d { width: 230px; height: 40px; margin-top: -10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(163,149,255,.35), transparent); filter: blur(6px); }
+  .stage { perspective: 1400px; margin-top: .5rem; }
+  .stage .flow { transform: rotateX(24deg); transform-style: preserve-3d; transform-origin: 50% 100%; }
+  .stage .node { transform: translateZ(0); transition: transform .4s; box-shadow: 0 18px 0 -6px rgba(8,11,22,.9), 0 24px 30px -10px rgba(0,0,0,.6); animation: lift 6s ease-in-out infinite; }
+  .stage .node:nth-of-type(3) { animation-delay: .5s } .stage .node:nth-of-type(5) { animation-delay: 1s } .stage .node:nth-of-type(7) { animation-delay: 1.5s }
+  .stage .node:nth-of-type(9) { animation-delay: 2s } .stage .node:nth-of-type(11) { animation-delay: 2.5s }
+  @keyframes lift { 0%, 70%, 100% { transform: translateZ(0); } 80% { transform: translateZ(38px); border-color: var(--accent); } }
+  .orb-wrap { perspective: 900px; width: 260px; height: 260px; position: absolute; right: 9vw; top: 50%; margin-top: -130px; }
+  .orb { position: absolute; inset: 30px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff3d1, var(--moon) 38%, #8a6420 78%, #3b2a0c);
+    box-shadow: 0 0 80px rgba(244,196,106,.35), inset -24px -18px 40px rgba(0,0,0,.45); }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(163,149,255,.7); transform-style: preserve-3d; animation: orbit 9s linear infinite; }
+  .ring::after { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+  .ring.r2 { inset: 14px; border-color: rgba(95,212,165,.55); animation-duration: 13s; animation-direction: reverse; }
+  .ring.r2::after { background: var(--pass); box-shadow: 0 0 16px var(--pass); }
+  @keyframes orbit { from { transform: rotateX(72deg) rotateZ(0); } to { transform: rotateX(72deg) rotateZ(360deg); } }
+  .stack3d { perspective: 1200px; }
+  .stack3d table { transform: rotateX(10deg); transform-origin: 50% 0; }
+  .stack3d tbody tr { transition: transform .3s; }
+  .stack3d tbody tr:hover { transform: translateZ(30px); background: var(--raise); }
+  .shot3d { transform: perspective(1200px) rotateY(16deg) rotateX(4deg); transform-origin: left center; box-shadow: -30px 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(163,149,255,.25); transition: transform .5s; }
+  .shot3d:hover { transform: perspective(1200px) rotateY(4deg); }
+  @media (prefers-reduced-motion: reduce) { .slide.on, .cube, .ring, .stage .node { animation: none !important; } .cube { transform: rotateX(-22deg) rotateY(-30deg); } }
+  @media screen and (max-width: 860px) { .hero { grid-template-columns: 1fr; } .orb-wrap { display: none; } .stage .flow, .stack3d table { transform: none; } }
+
+  /* ── futuristic backdrop ── */
+  .slide::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: -8%; height: 46%; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(to bottom, var(--ink), transparent 55%), linear-gradient(rgba(163,149,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(163,149,255,.28) 1px, transparent 1px);
+    background-size: 100% 100%, 64px 64px, 64px 64px; transform: perspective(500px) rotateX(64deg); transform-origin: 50% 100%;
+    animation: floor 6s linear infinite; }
+  @keyframes floor { to { background-position: 0 0, 0 64px, 0 0; } }
+  .slide::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 8%, #cfc8ff, transparent),
+      radial-gradient(1px 1px at 88% 34%, #fff, transparent), radial-gradient(1px 1px at 55% 26%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 40%, #ffe6b0, transparent),
+      radial-gradient(1px 1px at 94% 6%, #fff, transparent), radial-gradient(1px 1px at 6% 30%, #fff, transparent), radial-gradient(1px 1px at 64% 44%, #cfc8ff, transparent); }
+  .slide > * { position: relative; z-index: 1; }
+  .slide > .brand, .slide > .num { position: absolute; }
+  .cube .face { background: linear-gradient(145deg, #283056, #151c31); backface-visibility: hidden; }
+  .ring { inset: -46px; } .ring.r2 { inset: -18px; }
+  .fan { position: relative; height: 50vh; perspective: 1600px; }
+  .fan img { position: absolute; width: 66%; border-radius: 12px; border: 1px solid rgba(163,149,255,.45);
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.9), 0 0 40px -10px rgba(163,149,255,.45); transition: transform .5s; }
+  .fan img:nth-child(1) { top: 0; left: 0; transform: rotateY(24deg) rotateX(6deg) translateZ(-160px); opacity: .75; }
+  .fan img:nth-child(2) { top: 10%; left: 12%; transform: rotateY(24deg) rotateX(6deg) translateZ(-60px); opacity: .9; }
+  .fan img:nth-child(3) { top: 20%; left: 24%; transform: rotateY(24deg) rotateX(6deg) translateZ(40px); }
+  .fan:hover img:nth-child(1) { transform: rotateY(16deg) translateX(-12%) translateZ(-160px); }
+  .fan:hover img:nth-child(3) { transform: rotateY(16deg) translateX(10%) translateZ(80px); }
+  .holo { position: relative; } .holo::after { content: ""; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(163,149,255,.06) 0 2px, transparent 2px 5px); }
+  @media (prefers-reduced-motion: reduce) { .slide::before { animation: none; } }
+  @media print { .slide::before { animation: none; } }
   @page { size: 1440px 810px; margin: 0; }
   @media print {
     html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .nav { display: none; } .deck { height: auto; overflow: visible; }
-    .slide { display: flex !important; position: relative; width: 1440px; height: 810px; page-break-after: always; break-after: page; overflow: hidden; }
+    .nav { display: none; } .cube { animation: none; transform: rotateX(-22deg) rotateY(-32deg); } .ring { animation: none; transform: rotateX(72deg); } .stage .node { animation: none; } .tilt { transform: none !important; } .deck { height: auto; overflow: visible; }
+    .slide { animation: none !important; display: flex !important; position: relative; width: 1440px; height: 810px; page-break-after: always; break-after: page; overflow: hidden; }
   }
 </style>
 </head>
@@ -69,9 +141,24 @@
 
   <section class="slide on" aria-label="Title">
     <div class="brand"><span class="moon"></span>SlumberOps</div>
-    <h1>Hand off a backlog task.<span class="soft">Get back a tested fix.</span></h1>
-    <p class="lead">An autonomous software factory for the chores that never make a sprint. Built on Vercel and Factory for Sleigh the Backlog.</p>
-    <p class="lead"><a href="https://slumberops.vercel.app">slumberops.vercel.app</a> &nbsp;·&nbsp; <a href="https://github.com/Saurabhkaran11/slumberops">github.com/Saurabhkaran11/slumberops</a></p>
+    <div class="hero">
+      <div>
+        <h1>Hand off a backlog task.<span class="soft">Get back a tested fix.</span></h1>
+        <p class="lead">An autonomous software factory for the chores that never make a sprint. Built on Vercel and Factory for Sleigh the Backlog.</p>
+        <p class="lead"><a href="https://slumberops.vercel.app">slumberops.vercel.app</a> &nbsp;·&nbsp; <a href="https://github.com/Saurabhkaran11/slumberops">github.com/Saurabhkaran11/slumberops</a></p>
+      </div>
+      <div class="scene" aria-label="The six steps of every run, one per face of a rotating cube">
+        <div class="cube">
+          <div class="face f1"><small>Step 1</small>Sort<span>eve agent</span></div>
+          <div class="face f2"><small>Step 2</small>Track<span>Vercel Board</span></div>
+          <div class="face f3"><small>Step 3</small>Reproduce<span>Vercel Sandbox</span></div>
+          <div class="face f4"><small>Step 4</small>Fix<span>Factory Droids</span></div>
+          <div class="face f5"><small>Step 5</small>Prove<span>Vercel Sandbox</span></div>
+          <div class="face f6"><small>Step 6</small>Publish<span>Vercel preview</span></div>
+        </div>
+        <div class="shadow3d"></div>
+      </div>
+    </div>
     <div class="num">1 / 8</div>
   </section>
 
@@ -98,6 +185,7 @@
       <div class="step"><i>5</i><b>Prove</b><span>Same checks, same sandbox, on the patch. They must pass.</span></div>
       <div class="step"><i>6</i><b>Publish</b><span>A preview, a diff and a patch. A person decides to merge.</span></div>
     </div>
+    <div class="stage" style="margin-top:3vh"><img class="shot shot3d" style="max-height:30vh;width:auto" src="running.jpg" alt="A live run in progress: steps turning green as each service finishes" /></div>
     <p class="lead">The key word is <b>prove</b>: a fix only counts when the bug is reproduced first and the same checks pass after.</p>
     <div class="num">3 / 8</div>
   </section>
@@ -105,14 +193,14 @@
   <section class="slide" aria-label="Architecture">
     <div class="brand"><span class="moon"></span>SlumberOps</div>
     <h2>What Vercel and Factory each do</h2>
-    <div class="flow">
+    <div class="stage"><div class="flow">
       <div class="node"><small>Any device</small>Next.js app on Vercel</div><div class="arrow">→</div>
       <div class="node v"><small>Vercel</small>eve agent (AI Gateway)</div><div class="arrow">→</div>
       <div class="node v"><small>Vercel</small>Board: queue + audit</div><div class="arrow">→</div>
       <div class="node f"><small>Factory</small>2 Droids, parallel</div><div class="arrow">→</div>
       <div class="node v"><small>Vercel</small>Sandbox microVM</div><div class="arrow">→</div>
       <div class="node v"><small>Vercel</small>Preview deployment</div>
-    </div>
+    </div></div>
     <div class="grid g2" style="margin-top:1.5rem">
       <div class="card"><h3>Factory</h3><p><b>Diagnose &amp; Patch</b> edits until <code>verify.mjs</code> passes without weakening it. <b>Verify &amp; Test</b> independently reviews, read-only. Both run with <code>droid exec</code> inside a Vercel Sandbox.</p></div>
       <div class="card"><h3>Vercel</h3><p>Functions, <b>Board</b> (claims, threads, watcher), <b>Sandbox</b> (Firecracker, before/after checks), <b>eve</b> on <b>AI Gateway</b>, <b>Deployments API</b>, and <b>Cron</b> for a nightly autopilot.</p></div>
@@ -123,7 +211,7 @@
   <section class="slide" aria-label="Proof">
     <div class="brand"><span class="moon"></span>SlumberOps</div>
     <h2>Six real examples. Every check fails before and passes after.</h2>
-    <table>
+    <div class="stack3d"><table>
       <thead><tr><th>Example</th><th>Priority</th><th>Before the fix</th><th>After, in Vercel Sandbox</th></tr></thead>
       <tbody>
         <tr><td>Security Hardening: open redirect, XSS, path traversal, MD5 passwords</td><td><span class="tag p0">P0</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
@@ -133,7 +221,7 @@
         <tr><td>Accessibility &amp; Contrast</td><td><span class="tag p1">P1</span></td><td class="fail">5 of 5 failing</td><td class="pass">5/5 pass</td></tr>
         <tr><td>Broken Links &amp; SEO</td><td><span class="tag p1">P1</span></td><td class="fail">4 of 4 failing</td><td class="pass">4/4 pass</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p class="lead">A full live run takes about a minute. Paste a public GitHub repo for a real scan, fix and downloadable patch.</p>
     <div class="num">5 / 8</div>
   </section>
@@ -157,7 +245,11 @@
     <div class="brand"><span class="moon"></span>SlumberOps</div>
     <h2>Everything is on the record</h2>
     <div class="grid g2" style="align-items:center">
-      <img class="shot" src="overview.png" alt="SlumberOps Overview dashboard: service health, summary metrics, recent runs with test results, and Vercel preview deployments" />
+      <div class="fan" aria-label="Screens from a real run">
+        <img src="overview.png" alt="Overview dashboard: service health, metrics, recent runs and preview deployments" />
+        <img src="completed.jpg" alt="A completed run: all 4 failing checks fixed and verified in a Vercel Sandbox in 57.8 seconds" />
+        <img src="proof.jpg" alt="Proof tab: each check fails on the original code and passes on the fix" />
+      </div>
       <div>
         <p class="lead" style="margin-top:0">The dashboard reads straight from Vercel Board and the Vercel API: no sample data.</p>
         <p class="lead">Service health says <b>connected</b>, <b>degraded</b> or <b>local fallback</b> from what runs actually used. A repository link is never called a preview.</p>
@@ -169,6 +261,7 @@
 
   <section class="slide" aria-label="Try it">
     <div class="brand"><span class="moon"></span>SlumberOps</div>
+    <div class="orb-wrap" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><div class="orb"></div></div>
     <h1>Ship while you sleep.<span class="soft">Actually sleep.</span></h1>
     <p class="lead big" style="color:var(--text)"><a href="https://slumberops.vercel.app">slumberops.vercel.app</a></p>
     <p class="lead">No sign-in. Tap <b>Security Hardening</b>, watch the checks go from red to green, open the diff and the preview. Nightly autopilot runs on Vercel Cron and an eve schedule.</p>
@@ -184,8 +277,9 @@
   const slides = [...document.querySelectorAll(".slide")];
   let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
   function show(n) {
+    const prev = i;
     i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("back", k === i && i < prev); });
     history.replaceState(null, "", "#" + (i + 1));
   }
   document.getElementById("prev").onclick = () => show(i - 1);
@@ -195,6 +289,17 @@
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
   });
   show(i);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".card, .flow .node").forEach((el) => {
+      el.classList.add("tilt");
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(18px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+  }
 </script>
 </body>
 </html>
